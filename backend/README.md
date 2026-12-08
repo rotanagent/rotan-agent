@@ -1,6 +1,6 @@
 # Rotan — Backend
 
-Backend Node.js + Express untuk **Rotan Agents**: kapten Rotan + 6 agen AI (Sage riset web, Vera cek fakta,
+Backend Node.js + Express untuk **Rotan Agent**: kapten Rotan + 6 agen AI (Sage riset web, Vera cek fakta,
 Sterling analis pasar, Lyra penulis, Clara tutor, Atlas travel planner) dan dashboard pasar modal (Rotan Markets).
 Semua pakai API **gratis**.
 

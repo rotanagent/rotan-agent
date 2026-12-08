@@ -1,5 +1,5 @@
 /* =========================================================
-   Rotan Agents — original anime portraits drawn as SVG
+   Rotan Agent — original anime portraits drawn as SVG
    Manga ink style: white lines on black. Each agent has their own
    hair, eyes, mouth and outfit. All characters are young adults.
    drop a PNG or JPG at /agents/<id>.png|jpg to replace a portrait with real art.

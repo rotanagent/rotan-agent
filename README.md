@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="frontend/og.png" alt="Rotan Agents — the whole team lined up" width="100%" />
+  <img src="frontend/og.png" alt="Rotan Agent — the whole team lined up" width="100%" />
 </p>
 
-<h1 align="center">Rotan Agents</h1>
+<h1 align="center">Rotan Agent</h1>
 
 <p align="center">
   <b>Your anime AI team.</b> Captain Rotan and six specialists who research the web, fact-check viral messages,
@@ -103,4 +103,4 @@ frontend/         plain HTML/CSS/JS — no build step
 ## Disclaimer
 
 Agents can make mistakes — double-check anything important. Market data may be delayed and nothing here is financial advice.
-Rotan, Sage, Vera, Sterling, Lyra, Clara and Atlas are Rotan Agents’ own original characters.
+Rotan, Sage, Vera, Sterling, Lyra, Clara and Atlas are Rotan Agent’s own original characters.

@@ -81,7 +81,7 @@ const otm = await run('opentripmap', keysOf(config.opentripmap), testOpenTripMap
 
 console.log(`\n${C.b}Ringkasan fitur${C.x}`);
 const line = (on, name, note) => console.log(`  ${on ? `${C.ok}✔` : `${C.bad}✘`}${C.x} ${name.padEnd(28)} ${C.dim}${note}${C.x}`);
-line(aiOk > 0, 'Rotan Agents (7 agen)', aiOk ? `${aiOk} key AI aktif` : 'isi minimal GROQ_API_KEY');
+line(aiOk > 0, 'Rotan Agent (7 agen)', aiOk ? `${aiOk} key AI aktif` : 'isi minimal GROQ_API_KEY');
 line(aiOk > 0, 'Analisis AI di Markets', '');
 line(true, 'Web search real-time', tv.ok + jn.ok ? 'tavily/jina aktif' : 'DuckDuckGo (gratis, tanpa key) — Tavily/Jina opsional');
 line(true, 'Atlas — travel planner', otm.ok ? 'OpenTripMap aktif (tempat ber-rating + restoran)' : 'jalan pakai Wikipedia; isi OPENTRIPMAP_API_KEY biar lebih lengkap');

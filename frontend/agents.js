@@ -1,5 +1,5 @@
 /* =========================================================
-   Rotan Agents — pick an agent, give a task, watch the steps stream in.
+   Rotan Agent — pick an agent, give a task, watch the steps stream in.
    ========================================================= */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
@@ -168,7 +168,7 @@ function selectAgent(id, { keepText = false } = {}) {
   renderHistory();
   say(a.greet);
   if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
-  document.title = `${a.name} — Rotan Agents`;
+  document.title = `${a.name} — Rotan Agent`;
   document.dispatchEvent(new CustomEvent("rotan:agent", { detail: { id } }));
 }
 function selectOpt(k) { [...el.opts.children].forEach((b) => b.setAttribute('aria-checked', String(b.dataset.opt === k))); }
@@ -396,7 +396,7 @@ el.recent.addEventListener('click', (e) => {
 el.download.addEventListener('click', () => {
   if (!resultText.trim()) return;
   const a = AGENTS[current];
-  const md = `# ${a.name} — ${lastQuestion}\n\n${resultText.trim()}\n${lastSources.length ? `\n## Sources\n${lastSources.map((s, i) => `${i + 1}. [${s.title}](${new URL(s.url, location.origin).href})`).join('\n')}\n` : ''}\n— Rotan Agents\n`;
+  const md = `# ${a.name} — ${lastQuestion}\n\n${resultText.trim()}\n${lastSources.length ? `\n## Sources\n${lastSources.map((s, i) => `${i + 1}. [${s.title}](${new URL(s.url, location.origin).href})`).join('\n')}\n` : ''}\n— Rotan Agent\n`;
   const url = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
   const link = Object.assign(document.createElement('a'), { href: url, download: `rotan-${current}-${Date.now()}.md` });
   document.body.append(link);

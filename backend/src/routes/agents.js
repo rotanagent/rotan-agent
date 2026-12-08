@@ -7,7 +7,7 @@ import { analyze } from '../lib/indicators.js';
 import { geocode, placesAround, mapLink } from '../lib/travel.js';
 
 /**
- * Rotan Agents — a captain plus five specialists, each with one job.
+ * Rotan Agent — a captain plus five specialists, each with one job.
  * Each agent runs its own pipeline (plan → look things up → read → write) and
  * streams every step so the user can watch the work happen.
  *
@@ -418,7 +418,7 @@ router.post('/:id', async (req, res) => {
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   if (!text) throw new HttpError(400, 'Give the agent a task first.');
   if (text.length > MAX_TEXT) throw new HttpError(413, `That's too long (max ${MAX_TEXT.toLocaleString('en-US')} characters).`);
-  if (!config.providers.length) throw new HttpError(503, 'Rotan Agents are not connected yet: add GROQ_API_KEY to backend/.env and restart the server.');
+  if (!config.providers.length) throw new HttpError(503, 'The agents are not connected yet: add GROQ_API_KEY to backend/.env and restart the server.');
   const optKey = agent.options[req.body?.option] !== undefined ? req.body.option : agent.defaultOption;
   const prev = req.body?.previous;
   const previous = prev && typeof prev.question === 'string' && typeof prev.answer === 'string'

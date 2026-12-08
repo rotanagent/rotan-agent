@@ -1,7 +1,7 @@
 {
-  "name": "rotan-agents",
+  "name": "rotan-agent",
   "version": "1.0.0",
-  "description": "Rotan Agents — anime AI team (research, fact-check, markets, writing, tutoring, trips) + markets dashboard",
+  "description": "Rotan Agent — anime AI team (research, fact-check, markets, writing, tutoring, trips) + markets dashboard",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
