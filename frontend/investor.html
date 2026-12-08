@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rotan Markets — Investor & Trader Dashboard</title>
+  <meta name="description" content="Live prices, charts & technical analysis, a stock/crypto scanner, risk calculators, DCA backtests and market news. Free." />
+  <link rel="canonical" href="__ORIGIN__/investor.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Rotan Agents" />
+  <meta property="og:title" content="Rotan Markets — Live prices, charts &amp; analysis" />
+  <meta property="og:description" content="Live prices, charts & technical analysis, a stock/crypto scanner, risk calculators, DCA backtests and market news. Free." />
+  <meta property="og:url" content="__ORIGIN__/investor.html" />
+  <meta property="og:image" content="__ORIGIN__/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="__ORIGIN__/og.png" />
+  <meta name="theme-color" content="#05060a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="investor.css" />
+</head>
+<body class="inv" data-tab="markets">
+  <div class="sky" aria-hidden="true"><div class="stars"></div><div class="stars stars--2"></div><div class="sky-aurora"><span></span><span></span><span></span><span></span></div></div>
+  <!-- Background aurora: its colors change with the active tab -->
+  <div class="inv-bg" aria-hidden="true">
+    <div class="aurora aurora--drift"><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <header class="nav">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Rotan<span class="brand-ai">Markets</span></a>
+    <div class="nav-search" role="search">
+      <input id="globalSearch" type="search" placeholder="Search stocks, crypto, forex… (AAPL, BTC, EURUSD)" autocomplete="off" aria-label="Search symbol" />
+      <div class="suggest" id="globalSuggest" role="listbox"></div>
+    </div>
+    <a href="/" class="btn btn-sm btn-ghost">Home</a>
+  </header>
+
+  <main class="inv-main">
+    <nav class="tabs" role="tablist" aria-label="Dashboard menu">
+      <button role="tab" data-tab="markets" aria-selected="true">Markets</button>
+      <button role="tab" data-tab="analysis" aria-selected="false">Analysis</button>
+      <button role="tab" data-tab="scanner" aria-selected="false">Scanner</button>
+      <button role="tab" data-tab="calculators" aria-selected="false">Calculators</button>
+      <button role="tab" data-tab="news" aria-selected="false">News</button>
+    </nav>
+
+    <!-- ================= MARKETS ================= -->
+    <section class="panel" id="panel-markets" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h1>Market Overview</h1>
+          <p class="muted">Live prices for US & global stocks, commodities, forex and crypto. <span id="overviewTime"></span></p>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="refreshOverview">↻ Refresh</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card glass">
+          <div class="card-head"><h2>My Watchlist</h2><span class="muted small">Saved in this browser</span></div>
+          <form class="inline-form" id="watchForm">
+            <input id="watchInput" placeholder="Add a symbol, e.g. TSLA / ETH / BBCA" autocomplete="off" />
+            <button class="btn btn-sm" type="submit">Add</button>
+          </form>
+          <div class="quote-list" id="watchlist"></div>
+        </div>
+        <div class="card glass">
+          <div class="card-head"><h2>Crypto Fear & Greed</h2><span class="muted small">alternative.me</span></div>
+          <div class="fng" id="fng"><div class="skeleton" style="height:150px"></div></div>
+          <h3 class="sub">Trending coins</h3>
+          <div class="chips" id="trending"></div>
+        </div>
+      </div>
+
+      <div id="overviewGroups" class="groups"></div>
+    </section>
+
+    <!-- ================= ANALYSIS ================= -->
+    <section class="panel" id="panel-analysis" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div class="sym-head" id="symHead">
+          <h1>Technical Analysis</h1>
+          <p class="muted">Search for a symbol in the box above, or pick one from your watchlist.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-sm btn-ghost" id="addWatchBtn" hidden>☆ Watchlist</button>
+        </div>
+      </div>
+
+      <div class="chart-toolbar">
+        <div class="seg" id="rangeSeg">
+          <button data-range="1d" data-interval="5m">1D</button>
+          <button data-range="5d" data-interval="30m">5D</button>
+          <button data-range="1mo" data-interval="1d">1M</button>
+          <button data-range="3mo" data-interval="1d">3M</button>
+          <button data-range="6mo" data-interval="1d">6M</button>
+          <button data-range="1y" data-interval="1d" class="on">1Y</button>
+          <button data-range="5y" data-interval="1wk">5Y</button>
+        </div>
+        <div class="seg toggles" id="indToggles">
+          <button data-ind="sma20" class="on">SMA20</button>
+          <button data-ind="sma50" class="on">SMA50</button>
+          <button data-ind="sma200">SMA200</button>
+          <button data-ind="bb">Bollinger</button>
+        </div>
+      </div>
+
+      <div class="analisa-grid">
+        <div class="card glass chart-card">
+          <div id="chartMain" class="chart-main"></div>
+          <div class="pane-label">RSI (14)</div>
+          <div id="chartRsi" class="chart-sub"></div>
+          <div class="pane-label">MACD (12, 26, 9)</div>
+          <div id="chartMacd" class="chart-sub"></div>
+          <div class="chart-empty" id="chartEmpty">Pick a symbol to show its chart</div>
+        </div>
+
+        <aside class="side">
+          <div class="card glass">
+            <div class="card-head"><h2>Technical Score</h2><span class="muted small">daily</span></div>
+            <div class="gauge-wrap" id="scoreGauge"></div>
+            <ul class="signals" id="signals"></ul>
+          </div>
+          <div class="card glass">
+            <div class="card-head"><h2>Key Levels</h2></div>
+            <div id="levels" class="levels"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="grid-3">
+        <div class="card glass"><div class="card-head"><h2>Performance</h2></div><div id="perf" class="perf"></div></div>
+        <div class="card glass"><div class="card-head"><h2>Statistics</h2></div><div id="stats" class="kv"></div></div>
+        <div class="card glass"><div class="card-head"><h2>Related News</h2></div><div id="symNews" class="news-list compact"></div></div>
+      </div>
+
+      <div class="card glass ai-card">
+        <div class="card-head">
+          <h2>AI Analysis</h2>
+          <button class="btn btn-sm" id="aiBtn" disabled>Analyze with AI</button>
+        </div>
+        <div id="aiOut" class="md muted">AI will summarize the trend, key levels, news sentiment and bullish/bearish scenarios.</div>
+      </div>
+    </section>
+
+    <!-- ================= SCANNER ================= -->
+    <section class="panel" id="panel-scanner" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Market Scanner</h1>
+          <p class="muted">Filter dozens of assets at once by technical signals. <span id="scanTime"></span></p>
+        </div>
+        <div class="seg" id="scanList">
+          <button data-list="us" class="on">US stocks</button>
+          <button data-list="crypto">Crypto</button>
+          <button data-list="idx">Indonesia</button>
+        </div>
+      </div>
+      <div class="chips filter-chips" id="scanFilters">
+        <button data-f="all" class="on">All</button>
+        <button data-f="oversold">Oversold (RSI &lt; 30)</button>
+        <button data-f="overbought">Overbought (RSI &gt; 70)</button>
+        <button data-f="uptrend">Strong uptrend</button>
+        <button data-f="downtrend">Downtrend</button>
+        <button data-f="volume">Volume spike</button>
+        <button data-f="gainers">Top gainers today</button>
+        <button data-f="losers">Top losers today</button>
+        <button data-f="near_low">Far below 52W high</button>
+      </div>
+      <div class="card glass table-card">
+        <div class="table-scroll">
+          <table class="tbl" id="scanTable">
+            <thead><tr>
+              <th data-k="symbol">Symbol</th><th data-k="price" class="r">Price</th><th data-k="changePct" class="r">1D</th>
+              <th data-k="rsi" class="r">RSI</th><th data-k="perf1m" class="r">1M</th><th data-k="perf1y" class="r">1Y</th>
+              <th data-k="volumeSpike" class="r">Vol ×</th><th data-k="fromHigh52wPct" class="r">From high</th><th data-k="score" class="r">Rating</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="muted small disclaimer">Click a row to open the full analysis. The first scan takes ~10–20 seconds, then it's cached for 15 minutes.</p>
+    </section>
+
+    <!-- ================= CALCULATORS ================= -->
+    <section class="panel" id="panel-calculators" role="tabpanel" hidden>
+      <div class="panel-head"><div><h1>Investor & Trader Calculators</h1><p class="muted">Size your risk before entering a trade, project growth, and backtest regular investing on real historical data. Works with any currency.</p></div></div>
+
+      <div class="grid-2">
+        <!-- Position sizing -->
+        <form class="card glass calc" id="posCalc">
+          <div class="card-head"><h2>Position Size & Risk</h2><span class="muted small">Risk management</span></div>
+          <div class="seg full" id="posMarket">
+            <button type="button" data-m="unit" class="on">Shares / crypto (units)</button>
+            <button type="button" data-m="idx">Indonesia stocks (lots of 100)</button>
+          </div>
+          <div class="fields">
+            <label>Capital<input name="capital" inputmode="decimal" value="10,000" /></label>
+            <label>Risk per trade (%)<input name="risk" inputmode="decimal" value="2" /></label>
+            <label>Entry price<input name="entry" inputmode="decimal" placeholder="e.g. 200" /></label>
+            <label>Stop loss<input name="sl" inputmode="decimal" placeholder="e.g. 190" /></label>
+            <label>Take profit <small>(optional)</small><input name="tp" inputmode="decimal" placeholder="e.g. 225" /></label>
+            <label>Buy + sell fees (%)<input name="fee" inputmode="decimal" value="0.1" /></label>
+          </div>
+          <div class="result" id="posOut"><p class="muted">Enter an entry price and a stop loss.</p></div>
+        </form>
+
+        <!-- Average down -->
+        <form class="card glass calc" id="avgCalc">
+          <div class="card-head"><h2>Average Down / Up</h2><span class="muted small">Your new average price</span></div>
+          <div class="fields">
+            <label>Quantity held<input name="q1" inputmode="decimal" placeholder="e.g. 10" /></label>
+            <label>Average price<input name="p1" inputmode="decimal" placeholder="e.g. 250" /></label>
+            <label>Quantity to buy<input name="q2" inputmode="decimal" placeholder="e.g. 10" /></label>
+            <label>At price<input name="p2" inputmode="decimal" placeholder="e.g. 200" /></label>
+            <label>Current price <small>(optional)</small><input name="now" inputmode="decimal" placeholder="to calculate P/L" /></label>
+            <label>Target average <small>(optional)</small><input name="target" inputmode="decimal" placeholder="e.g. 220" /></label>
+          </div>
+          <div class="result" id="avgOut"><p class="muted">Enter your current position and the new purchase.</p></div>
+        </form>
+
+        <!-- Compound -->
+        <form class="card glass calc" id="compCalc">
+          <div class="card-head"><h2>Compound Growth</h2><span class="muted small">Financial goals</span></div>
+          <div class="fields">
+            <label>Starting amount<input name="p0" inputmode="decimal" value="10,000" /></label>
+            <label>Monthly contribution<input name="c" inputmode="decimal" value="500" /></label>
+            <label>Annual return (%)<input name="r" inputmode="decimal" value="8" /></label>
+            <label>Years<input name="n" inputmode="decimal" value="10" /></label>
+            <label>Annual inflation (%)<input name="inf" inputmode="decimal" value="3" /></label>
+            <label>Yearly contribution increase (%)<input name="step" inputmode="decimal" value="0" /></label>
+          </div>
+          <div class="result" id="compOut"></div>
+          <div class="mini-chart" id="compChart"></div>
+        </form>
+
+        <!-- DCA backtest -->
+        <form class="card glass calc" id="dcaCalc">
+          <div class="card-head"><h2>DCA Backtest</h2><span class="muted small">Real historical data</span></div>
+          <div class="fields">
+            <label>Symbol<input name="symbol" value="AAPL" autocomplete="off" /></label>
+            <label>Per month<input name="amount" inputmode="decimal" value="500" /></label>
+            <label>Years back<input name="years" inputmode="numeric" value="5" /></label>
+            <label class="btn-label"><button class="btn btn-sm" type="submit">Run backtest</button></label>
+          </div>
+          <div class="result" id="dcaOut"><p class="muted">“If I had bought every month, what would it be worth now?”</p></div>
+          <div class="mini-chart" id="dcaChart"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= NEWS ================= -->
+    <section class="panel" id="panel-news" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div><h1>Market News</h1><p class="muted">The last 14 days from hundreds of publishers.</p></div>
+      </div>
+      <form class="inline-form big" id="newsForm">
+        <input id="newsInput" value="stock market" placeholder="Topic or company, e.g. Nvidia, interest rates, bitcoin" />
+        <button class="btn btn-sm" type="submit">Search</button>
+      </form>
+      <div class="chips" id="newsQuick">
+        <button>stock market</button><button>Federal Reserve</button><button>inflation</button><button>Bitcoin</button><button>gold price</button><button>Nvidia</button><button>earnings</button><button>oil prices</button>
+      </div>
+      <div class="news-list" id="newsList"></div>
+    </section>
+
+    <p class="muted small disclaimer center">All data & analysis are for education only — not a recommendation to buy or sell. Prices may be delayed ~15 minutes. Always do your own research (DYOR). <a href="/privacy.html">Privacy &amp; terms</a></p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/lightweight-charts.js" defer></script>
+  <script src="investor.js" defer></script>
+</body>
+</html>

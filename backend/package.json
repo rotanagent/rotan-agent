@@ -1,0 +1,25 @@
+{
+  "name": "rotan-agents",
+  "version": "1.0.0",
+  "description": "Rotan Agents — anime AI team (research, fact-check, markets, writing, tutoring, trips) + markets dashboard",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "cek-key": "node scripts/cek-key.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "leaflet": "^1.9.4",
+    "lightweight-charts": "^4.2.3",
+    "mathjs": "^15.3.0"
+  }
+}

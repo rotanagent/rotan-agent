@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rotan Agents — Your anime AI team</title>
+  <meta name="description" content="A team of anime AI agents led by Rotan: Sage researches, Vera fact-checks, Sterling reads the markets, Lyra writes, Clara explains and Atlas plans trips. Free." />
+  <link rel="canonical" href="__ORIGIN__/agents.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Rotan Agents" />
+  <meta property="og:title" content="Rotan Agents — Meet your team" />
+  <meta property="og:description" content="A team of anime AI agents led by Rotan: Sage researches, Vera fact-checks, Sterling reads the markets, Lyra writes, Clara explains and Atlas plans trips. Free." />
+  <meta property="og:url" content="__ORIGIN__/agents.html" />
+  <meta property="og:image" content="__ORIGIN__/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="__ORIGIN__/og.png" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/vendor/leaflet.css" />
+  <link rel="stylesheet" href="agents.css" />
+</head>
+<body class="agents-page" data-busy="false">
+  <div class="sky" aria-hidden="true"><div class="stars"></div><div class="stars stars--2"></div></div>
+
+  <header class="nav">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Rotan<span class="brand-ai">Agents</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="/agents.html" aria-current="page">Agents</a>
+      <a href="/investor.html">Markets</a>
+    </nav>
+    <a href="/" class="btn btn-sm btn-ghost">Home</a>
+  </header>
+
+  <main class="ag-main">
+    <div class="ag-head">
+      <span class="tag">Rotan Agents</span>
+      <h1>Meet your <em>team</em>.</h1>
+      <p class="muted">Every agent has one job. Not sure who to pick? Give the task to Rotan — he’ll assign it.</p>
+    </div>
+
+    <!-- Roster -->
+    <div class="roster" id="roster" role="tablist" aria-label="Agents"></div>
+
+    <!-- Stage: the selected agent -->
+    <section class="stage" id="stage" role="tabpanel" aria-live="polite">
+      <div class="stage-hero">
+        <div class="portrait" id="portrait">
+          <div class="speedlines" aria-hidden="true"></div>
+          <div class="portrait-art" id="portraitArt"></div>
+        </div>
+        <div class="who">
+          <h2 id="agentName">Rotan</h2>
+          <span class="role" id="agentRole">Captain</span>
+          <p class="task-line" id="agentTask"></p>
+        </div>
+        <div class="bubble" id="bubble"><span id="bubbleText"></span></div>
+      </div>
+
+      <form class="task" id="taskForm" autocomplete="off">
+        <label class="task-label" for="task">Your task for <span id="taskFor">Rotan</span></label>
+        <div class="input-wrap">
+          <textarea id="task" rows="6" maxlength="8000"></textarea>
+          <span class="count" id="count">0 / 8,000</span>
+        </div>
+        <div class="opts" id="opts" role="radiogroup" aria-label="Options"></div>
+        <div class="recent" id="recent" hidden></div>
+        <div class="task-actions">
+          <span class="help-wrap"><button type="button" class="link-btn" id="exampleBtn">Try an example</button><button type="button" class="link-btn tour-help" id="tourBtn" aria-label="Show me how this agent works">? Show me how</button></span>
+          <div class="run-wrap">
+            <button type="button" class="btn btn-ghost btn-sm" id="clearBtn">Clear</button>
+            <button type="submit" class="btn" id="runBtn"><span id="runLabel">Send Rotan</span> <span aria-hidden="true">→</span></button>
+            <button type="button" class="btn btn-ghost" id="stopBtn" hidden>Stop</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div class="banner" id="banner" hidden></div>
+
+    <!-- Work log + result -->
+    <section class="work-out" id="workOut" hidden>
+      <ol class="steps-log" id="stepsLog" aria-label="What the agent did"></ol>
+      <div class="result">
+        <div class="result-head">
+          <span class="result-label" id="resultLabel">Result</span>
+          <div class="result-actions">
+            <button type="button" class="chip-btn" id="copyBtn" disabled>Copy</button>
+            <button type="button" class="chip-btn" id="downloadBtn" disabled>Download</button>
+            <button type="button" class="chip-btn" id="shareBtn">Share</button>
+          </div>
+        </div>
+        <div class="charts" id="charts"></div>
+        <div class="trip-map" id="tripMap" hidden></div>
+        <div class="earlier" id="earlier"></div>
+        <p class="asked" id="asked" hidden></p>
+        <div class="out" id="out"></div>
+        <div class="sources" id="sources" hidden></div>
+        <form class="followup" id="followForm" autocomplete="off" hidden>
+          <input id="followInput" maxlength="1000" placeholder="Ask a follow-up… (e.g. “what about the cheapest one?”)" aria-label="Follow-up question" />
+          <button class="btn btn-sm" type="submit">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="muted small foot">Agents can make mistakes — double-check anything important. Nothing you type is stored. <a href="/privacy.html">Privacy &amp; terms</a></p>
+  </main>
+
+  <script src="/vendor/leaflet.js" defer></script>
+  <script src="avatars.js" defer></script>
+  <script src="agents.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

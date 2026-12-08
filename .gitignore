@@ -1,0 +1,19 @@
+# secrets — never upload
+.env
+.env.*
+!.env.example
+
+# dependencies & build junk
+node_modules/
+npm-debug.log*
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# temporary preview files
+frontend/_*.html
+frontend/_*.js
