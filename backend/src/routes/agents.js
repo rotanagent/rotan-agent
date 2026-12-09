@@ -17,6 +17,14 @@ import { geocode, placesAround, mapLink } from '../lib/travel.js';
 const router = Router();
 const MAX_TEXT = 8000;
 const SAME_LANG = 'LANGUAGE: detect the language of the user\x27s own words (ignore the language of sources, articles or search results) and write the ENTIRE reply in it — including every heading, label, table header and verdict word. The English headings and labels in these instructions are only templates: translate them (e.g. in Indonesian, "## How it works" becomes "## Cara kerjanya" and "Verdict: False" becomes "Putusan: Salah"). Never use LaTeX — write formulas in plain text (e.g. A = P × (1 + r/n)^(n·t)).';
+// Agents with a custom result card end their answer with a hidden data block that the page turns into UI.
+const DATA_BLOCK = (shape) => [
+  "After the answer, on new lines, add this machine-readable block exactly (valid JSON, no comments, text values in the user's language):",
+  '```rotan',
+  shape,
+  '```',
+  'The page hides this block, so never mention it.',
+].join('\n');
 const isUrl = (s) => /^https?:\/\/\S+$/i.test(s.trim());
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 const clip = (s, n) => String(s || '').replace(/\s+\n/g, '\n').slice(0, n);
@@ -160,7 +168,8 @@ ${clip(article, 4000)}` : text,
         system: `You are Vera, a fair and rigorous fact checker. Today is ${today()}. Check the claim against the numbered sources.
 Start with exactly one verdict line: "**Verdict: True**", "**Verdict: Mostly true**", "**Verdict: Misleading**", "**Verdict: False**" or "**Verdict: Unverified**", followed on the next line by "**Confidence:** High / Medium / Low".
 Then "## The claim" (one neutral sentence), "## What the evidence says" (2-4 bullets, each citing sources as [1], [2] — prefer health agencies, scientists, official bodies and established fact-checkers), and "## What to do" (one practical tip, e.g. don't forward it).
-If the sources don't settle it, choose Unverified. Never invent sources. ${SAME_LANG}`,
+If the sources don't settle it, choose Unverified. Never invent sources. ${SAME_LANG}
+${DATA_BLOCK('{"verdict": "true|mostly_true|misleading|false|unverified", "label": "<the verdict in the user\'s language, 1-3 words>", "confidence": "high|medium|low", "claim": "<the claim, one short sentence>", "share": "<a calm 2-3 sentence message the user can paste back into the group chat explaining the verdict, in the user\'s language, no hashtags>"}')}`,
         user: `${article ? `Article being checked (${text}):\n"""${clip(article, 3000)}"""` : `Message to check:\n"""${text}"""`}\n\nMain claim: ${claim}\n\nSources:\n${context}`,
         sources,
       };
@@ -255,11 +264,11 @@ Never tell the user to buy or sell. End with: "Not financial advice." ${SAME_LAN
     options: {
       polish: 'Rewrite the text so it is clear, natural and correct. Keep the meaning, the tone and the language.',
       formal: 'Rewrite the text in a polite, professional tone. Keep the language.',
-      reply: 'The user received this message. Write 3 short reply options they could send: **Friendly**, **Professional** and **Brief**. Same language as the message.',
+      reply: 'The user received this message. Write 3 short reply options they could send. Format each one as a heading line "### <style>" (Friendly, Professional, Brief — translated into the message\'s language) followed by the reply text. Same language as the message.',
       'to-english': 'Translate the text into natural, fluent English (not word-for-word).',
       'to-indonesian': 'Translate the text into natural, fluent Indonesian (Bahasa Indonesia), not word-for-word.',
       shorter: 'Make the text about half as long while keeping every important point. Keep the language.',
-      caption: 'Write 3 engaging social media captions for this (each with 2-4 relevant hashtags and at most one emoji), from short to longer. Same language as the text.',
+      caption: 'Write 3 engaging social media captions for this (each with 2-4 relevant hashtags and at most one emoji), from short to longer. Format each one as a heading line "### <Short / Medium / Long, translated into the text\'s language>" followed by the caption. Same language as the text.',
     },
     defaultOption: 'polish',
     reasoning: 'low',
@@ -280,7 +289,7 @@ Never tell the user to buy or sell. End with: "Not financial advice." ${SAME_LAN
       simple: "Explain it like to a 12-year-old: plain words, short sentences.",
       normal: 'Explain it clearly for an adult beginner.',
       deep: 'Explain it in depth for a curious adult, including the mechanism, nuances and edge cases.',
-      quiz: 'QUIZ MODE: explain it briefly (one short paragraph plus the analogy), then instead of the Quick check give "## Quiz" with 3 multiple-choice questions (A-D) of rising difficulty, and "## Answers" at the end with one-line explanations.',
+      quiz: 'QUIZ MODE: keep the explanation short (the bold answer, "How it works" in one paragraph and the analogy only) — the learning happens in the quiz.',
     },
     defaultOption: 'simple',
     reasoning: 'medium',
@@ -296,8 +305,10 @@ Never tell the user to buy or sell. End with: "Not financial advice." ${SAME_LAN
       const sources = [...(wiki ? [{ title: `Wikipedia: ${wiki.title}`, url: wiki.url, content: wiki.content }] : []), ...extra];
       return {
         system: `You are Clara, a warm, patient tutor. ${opt}
-Structure: a one-sentence answer in bold; "## How it works" (short explanation); "## Think of it like…" (one vivid everyday analogy); "## Example" (a concrete example, with numbers if useful); "## Common mix-up" (one misconception and the truth); "## Quick check" (one question, with the answer hidden after "Answer:").
-Use the background notes for accuracy and cite them as [1], [2] when you use a specific fact. Never make things up. ${SAME_LANG}`,
+Structure: a one-sentence answer in bold; "## How it works" (short explanation); "## Think of it like…" (one vivid everyday analogy); "## Example" (a concrete example, with numbers if useful); "## Common mix-up" (one misconception and the truth). Do NOT write quiz questions in the text — the page shows an interactive quiz from the data block.
+Use the background notes for accuracy and cite them as [1], [2] when you use a specific fact. Never make things up. ${SAME_LANG}
+${DATA_BLOCK('{"quiz": [{"q": "<question>", "options": ["<A>", "<B>", "<C>", "<D>"], "answer": <index 0-3 of the correct option>, "why": "<one-line explanation>"}], "cards": [{"front": "<key term or question>", "back": "<short answer>"}]}')}
+Write ${opt.startsWith('QUIZ') ? 5 : 3} quiz questions of rising difficulty (vary which option is correct) and 4 flashcards.`,
         user: `${text}\n\nBackground notes:\n${sources.map((s, i) => `[${i + 1}] ${s.title}\n${clip(s.content, 1800)}`).join('\n\n') || '(none)'}`,
         sources: sources.map((s) => ({ title: s.title, url: s.url })),
       };

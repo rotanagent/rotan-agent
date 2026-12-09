@@ -1286,3 +1286,4 @@ body { background: transparent; }
 .lost h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 16px 0 10px; }
 .lost h1 em { font-style: italic; color: var(--c); }
 .lost-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
+.sv-ex { position: absolute; top: 8px; right: 8px; margin: 0; font-size: .58rem; padding: 2px 7px; }

@@ -223,7 +223,9 @@ async function run(followUp = '') {
   el.copy.disabled = true;
   el.out.innerHTML = `<p class="waiting">${esc(a.name)} is on it…</p>`;
   say(`On it!`, true);
-  const paint = (live) => { frame = 0; el.out.innerHTML = md(resultText, sources, offset) + (live ? '<span class="caret"></span>' : ''); };
+  const paint = (live) => { frame = 0; el.out.innerHTML = md(splitData(resultText).body, sources, offset) + (live ? '<span class="caret"></span>' : ''); };
+  let who = id; // the agent that actually answers (Rotan hands tasks to a teammate)
+  const mode = currentOpt(), original = text, isFollow = !!previous;
 
   try {
     const res = await fetch(`/api/agents/${id}`, {
@@ -256,7 +258,7 @@ async function run(followUp = '') {
         let d = {};
         try { d = JSON.parse(data || '{}'); } catch { continue; }
         if (event === 'step') { addStep(d.text); say(d.text, true); }
-        else if (event === 'assigned' && AGENTS[d.id]) { el.resultLabel.textContent = `${AGENTS[d.id].label} · by ${AGENTS[d.id].name}`; }
+        else if (event === 'assigned' && AGENTS[d.id]) { who = d.id; el.resultLabel.textContent = `${AGENTS[d.id].label} · by ${AGENTS[d.id].name}`; }
         else if (event === 'sources') { lastSources = d.sources || []; sources = d.sources || []; offset = d.citeOffset || 0; renderSources(sources); }
         else if (event === 'charts') { drawCharts(d.symbols || []); }
         else if (event === 'places') { drawMap(d.places || []); }
@@ -266,7 +268,12 @@ async function run(followUp = '') {
     }
     if (frame) cancelAnimationFrame(frame);
     if (!resultText.trim()) throw new Error('No answer came back. Please try again.');
+    const { body, data } = splitData(resultText);
+    resultText = body; // copy / download / follow-ups use the readable answer only
     paint(false);
+    try {
+      renderSpecial({ who, mode: who === id ? mode : AGENTS[who].options[0]?.[0], data, body, original, isFollow, sources, offset });
+    } catch (err) { console.warn('special view skipped', err); }
     el.log.querySelectorAll('li.run').forEach((li) => { li.className = 'done'; });
     say(a.done);
     setTimeout(() => document.dispatchEvent(new CustomEvent("rotan:done", { detail: { id } })), 600);
@@ -512,3 +519,168 @@ document.addEventListener('rotan:agent', (e) => setTimeout(() => agentTour(e.det
 document.addEventListener('rotan:done', (e) => resultTour(e.detail.id));
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => agentTour(current), 700));
 $('#tourBtn').addEventListener('click', () => agentTour(current, true));
+
+/* =========================================================
+   Custom result views — so answers aren't just text
+   Vera: verdict stamp · Clara: interactive quiz + flashcards · Lyra: before/after & option cards
+   ========================================================= */
+function splitData(text) {
+  const t = String(text || '');
+  const i = t.search(/```\s*rotan\b/);
+  if (i < 0) {
+    // hide a block that is still arriving ("```", "```ro"...) at the very end of the stream
+    const partial = t.match(/\n?`{1,3}(?:r(?:o(?:t(?:a(?:n)?)?)?)?)?\s*$/);
+    return { body: partial ? t.slice(0, partial.index) : t, data: null };
+  }
+  let data = null;
+  const m = t.slice(i).match(/```\s*rotan\s*([\s\S]*?)(```|$)/);
+  if (m) { try { data = JSON.parse(m[1].trim()); } catch { data = null; } }
+  return { body: t.slice(0, i).trimEnd(), data };
+}
+
+function renderSpecial({ who, mode, data, body, original, isFollow, sources, offset }) {
+  if (who === 'vera' && data?.verdict) return veraCard(data, body, sources, offset);
+  if (who === 'clara' && data?.quiz?.length) return claraQuiz(data);
+  if (who === 'lyra' && !isFollow) return lyraView(mode, body, original);
+}
+
+/* ---------- Vera: verdict stamp ---------- */
+function veraCard(d, body, sources, offset) {
+  const v = ['true', 'mostly_true', 'misleading', 'false', 'unverified'].includes(d.verdict) ? d.verdict : 'unverified';
+  const conf = ['high', 'medium', 'low'].includes(d.confidence) ? d.confidence : 'medium';
+  const level = { low: 1, medium: 2, high: 3 }[conf];
+  // the stamp already shows the verdict — drop the first bold verdict / confidence lines from the text
+  const rest = body.replace(/^(\s*\*\*[^\n]*\n?){1,2}/, '').trim();
+  const share = `${d.share || ''}\n\n— checked with Rotan Agent ${location.origin}`.trim();
+  el.out.innerHTML = `
+    <div class="vc" data-v="${v}">
+      <div class="vc-top">
+        <span class="vc-stamp">${esc(d.label || v.replace('_', ' '))}</span>
+        <div class="vc-conf"><small>Confidence</small><span class="vc-meter" data-l="${level}"><i></i><i></i><i></i></span><b>${esc(conf)}</b></div>
+      </div>
+      ${d.claim ? `<p class="vc-claim">“${esc(d.claim)}”</p>` : ''}
+      ${d.share ? `<div class="vc-share"><small>Reply to the group</small><p>${esc(d.share)}</p>
+        <div class="vc-btns"><a class="vc-wa" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a><button type="button" class="chip-btn" data-copy="${esc(share)}">Copy message</button></div></div>` : ''}
+    </div>
+    ${md(rest, sources, offset)}`;
+}
+
+/* ---------- Clara: interactive quiz + flashcards ---------- */
+function claraQuiz(d) {
+  const quiz = d.quiz.filter((q) => q?.q && Array.isArray(q.options) && q.options.length >= 2).slice(0, 6);
+  const cards = (d.cards || []).filter((c) => c?.front && c?.back).slice(0, 6);
+  const box = document.createElement('section');
+  box.className = 'cq';
+  box.innerHTML = `
+    <div class="cq-head"><h3>Quick quiz</h3><span class="cq-score">0 / ${quiz.length}</span></div>
+    <div class="cq-bar"><i></i></div>
+    ${quiz.map((q, n) => `
+      <div class="cq-q" data-n="${n}" data-answer="${Number(q.answer)}">
+        <p><b>${n + 1}.</b> ${esc(q.q)}</p>
+        <div class="cq-opts">${q.options.map((o, k) => `<button type="button" data-k="${k}"><span>${'ABCDEF'[k]}</span>${esc(o)}</button>`).join('')}</div>
+        <p class="cq-why" hidden>${esc(q.why || '')}</p>
+      </div>`).join('')}
+    <div class="cq-end" hidden><p></p><button type="button" class="chip-btn cq-retry">Try again</button></div>
+    ${cards.length ? `<div class="cq-head"><h3>Flashcards</h3><small>tap a card to flip it</small></div>
+      <div class="fc">${cards.map((c) => `<button type="button" class="fc-card"><span class="fc-front">${esc(c.front)}</span><span class="fc-back">${esc(c.back)}</span></button>`).join('')}</div>` : ''}`;
+  el.out.append(box);
+
+  let right = 0, done = 0;
+  const score = box.querySelector('.cq-score'), bar = box.querySelector('.cq-bar i'), end = box.querySelector('.cq-end');
+  box.addEventListener('click', (e) => {
+    const card = e.target.closest('.fc-card');
+    if (card) return card.classList.toggle('flip');
+    if (e.target.closest('.cq-retry')) {
+      right = done = 0;
+      box.querySelectorAll('.cq-q').forEach((q) => { q.classList.remove('answered'); q.querySelector('.cq-why').hidden = true; q.querySelectorAll('button').forEach((b) => { b.disabled = false; b.className = ''; }); });
+      end.hidden = true; score.textContent = `0 / ${quiz.length}`; bar.style.width = '0';
+      return;
+    }
+    const b = e.target.closest('.cq-opts button');
+    if (!b) return;
+    const q = b.closest('.cq-q');
+    if (q.classList.contains('answered')) return;
+    q.classList.add('answered');
+    const ok = Number(b.dataset.k) === Number(q.dataset.answer);
+    q.querySelectorAll('.cq-opts button').forEach((x) => {
+      x.disabled = true;
+      if (Number(x.dataset.k) === Number(q.dataset.answer)) x.className = 'right';
+    });
+    if (!ok) b.className = 'wrong';
+    q.querySelector('.cq-why').hidden = !q.querySelector('.cq-why').textContent;
+    right += ok; done += 1;
+    score.textContent = `${right} / ${quiz.length}`;
+    bar.style.width = `${(done / quiz.length) * 100}%`;
+    say(ok ? ['Correct!', 'Yes — exactly!', 'Nice one!'][done % 3] : 'Not quite — check why below.');
+    if (done === quiz.length) {
+      end.hidden = false;
+      end.querySelector('p').textContent = right === quiz.length ? `Perfect score — ${right}/${quiz.length}! You’ve got it.` : right >= quiz.length / 2 ? `${right}/${quiz.length} — good! Read the explanations and try again.` : `${right}/${quiz.length} — no worries. Reread the explanation above and try again.`;
+      say(right === quiz.length ? 'Perfect score! You’ve really got this.' : 'Good effort! Want to try again?');
+    }
+  });
+}
+
+/* ---------- Lyra: before / after, or option cards ---------- */
+function lyraView(mode, body, original) {
+  if (mode === 'reply' || mode === 'caption') {
+    const parts = body.split(/^#{2,4}\s+(.+)$/m);
+    const opts = [];
+    for (let i = 1; i < parts.length; i += 2) {
+      const text = parts[i + 1].trim().replace(/^\*\*|\*\*$/g, '');
+      if (text) opts.push({ label: parts[i].replace(/\*\*/g, '').trim(), text });
+    }
+    if (opts.length < 2) return;
+    el.out.innerHTML = `<div class="ly-opts">${opts.map((o) => `
+      <div class="ly-opt"><small>${esc(o.label)}</small><p>${esc(o.text).replace(/\n/g, '<br>')}</p>
+        <div class="ly-btns"><button type="button" class="chip-btn" data-copy="${esc(o.text)}">Copy</button>${mode === 'reply' ? `<a class="chip-btn" href="https://wa.me/?text=${encodeURIComponent(o.text)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}</div></div>`).join('')}</div>`;
+    return;
+  }
+  const translate = mode === 'to-english' || mode === 'to-indonesian';
+  const a = original.trim(), b = body.trim();
+  let left = esc(a).replace(/\n/g, '<br>'), right = esc(b).replace(/\n/g, '<br>'), stats = '';
+  if (!translate) {
+    const diff = wordDiff(a, b);
+    if (diff) {
+      left = diff.left; right = diff.right;
+      const wa = a.split(/\s+/).filter(Boolean).length, wb = b.split(/\s+/).filter(Boolean).length;
+      stats = `<span>${diff.changes} change${diff.changes === 1 ? '' : 's'}</span><span>${wa} → ${wb} words</span>`;
+    }
+  }
+  el.out.innerHTML = `
+    <div class="ly-cmp${translate ? ' tr' : ''}">
+      <div class="ly-col"><small>${translate ? 'Original' : 'Before'}</small><div class="ly-text">${left}</div></div>
+      <div class="ly-col after"><small>${translate ? 'Translation' : 'After'}</small><div class="ly-text">${right}</div></div>
+    </div>
+    ${stats ? `<div class="ly-stats">${stats}<label><input type="checkbox" checked> Show changes</label></div>` : ''}`;
+  el.out.querySelector('.ly-stats input')?.addEventListener('change', (e) => el.out.querySelector('.ly-cmp').classList.toggle('plain', !e.target.checked));
+}
+
+/* word-level diff (LCS) — marks removed words on the left and added words on the right */
+function wordDiff(a, b) {
+  const A = a.split(/(\s+)/), B = b.split(/(\s+)/);
+  const wa = A.filter((_, i) => i % 2 === 0), wb = B.filter((_, i) => i % 2 === 0);
+  const sa = A.filter((_, i) => i % 2 === 1), sb = B.filter((_, i) => i % 2 === 1);
+  // keep line breaks from the original spacing; any other spacing becomes one space
+  const gap = (w) => (!w ? '' : w.includes('\n') ? '<br>'.repeat(Math.min(2, w.split('\n').length - 1)) : ' ');
+  if (wa.length * wb.length > 400000) return null;
+  const n = wa.length, m = wb.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    L[i][j] = wa[i] === wb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  }
+  const left = [], right = [];
+  let i = 0, j = 0, changes = 0, inDel = false, inAdd = false;
+  while (i < n || j < m) {
+    if (i < n && j < m && wa[i] === wb[j]) { left.push(esc(wa[i]) + gap(sa[i])); right.push(esc(wb[j]) + gap(sb[j])); i++; j++; inDel = inAdd = false; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { right.push(`<ins>${esc(wb[j])}</ins>${gap(sb[j])}`); if (!inAdd) changes++; inAdd = true; j++; }
+    else { left.push(`<del>${esc(wa[i])}</del>${gap(sa[i])}`); if (!inDel && !inAdd) changes++; inDel = true; i++; }
+  }
+  return { left: left.join(''), right: right.join(''), changes };
+}
+
+// copy buttons inside custom views
+el.out.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); const t = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = t; }, 1300); } catch { /* blocked */ }
+});

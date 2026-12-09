@@ -361,7 +361,9 @@ window.RotanAvatars?.mount();
     const h = await (await fetch('/api/health')).json();
     const ok = h.status === 'ok' && h.features?.agents;
     el.dataset.state = ok ? 'on' : 'off';
-    label.textContent = ok ? `All 7 agents online · ${h.providers.length} AI engines ready` : 'Agents are resting — try again soon';
+    // count distinct AI companies (groq and groq-fast share one Groq account)
+    const providers = new Set((h.providers || []).map((p) => String(p.name).split('-')[0])).size;
+    label.textContent = ok ? `All 7 agents online · ${providers} AI provider${providers === 1 ? '' : 's'} ready` : 'Agents are resting — try again soon';
   } catch {
     el.dataset.state = 'off';
     label.textContent = 'Can’t reach the team right now';
