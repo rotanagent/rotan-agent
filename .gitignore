@@ -17,3 +17,6 @@ Thumbs.db
 # temporary preview files
 frontend/_*.html
 frontend/_*.js
+
+# design drafts & generators (not part of the site)
+brand/

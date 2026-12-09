@@ -1287,3 +1287,8 @@ body { background: transparent; }
 .lost h1 em { font-style: italic; color: var(--c); }
 .lost-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
 .sv-ex { position: absolute; top: 8px; right: 8px; margin: 0; font-size: .58rem; padding: 2px 7px; }
+
+/* ===== BRAND LOGO (core mark: white captain core + agent-colour blades) ===== */
+.brand-mark { width: 30px; height: 30px; border-radius: 50%; flex: none;
+  background: #000 url(/logo.png) center / cover no-repeat; box-shadow: 0 0 14px rgba(168, 85, 247, .35); animation: none; }
+.brand:hover .brand-mark { box-shadow: 0 0 20px rgba(34, 211, 238, .45); }

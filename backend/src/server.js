@@ -80,6 +80,9 @@ const FRONTEND = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../
 const PAGES = ['/', '/agents.html', '/investor.html', '/privacy.html'];
 const origin = (req) => config.publicUrl || `${req.protocol}://${req.get('host')}`;
 
+// Browsers ask for /favicon.ico on their own — serve the PNG logo
+app.get('/favicon.ico', (req, res) => res.sendFile(path.join(FRONTEND, 'favicon.png')));
+
 // Search engines: robots.txt + sitemap.xml with this site's real address
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send(`User-agent: *

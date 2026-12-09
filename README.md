@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/og.png" alt="Rotan Agent — the whole team lined up" width="100%" />
+  <img src=".github/banner.png" alt="Rotan Agent — seven AI agents, one team" width="100%" />
 </p>
 
 <h1 align="center">Rotan Agent</h1>

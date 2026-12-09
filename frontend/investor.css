@@ -253,7 +253,7 @@ body.inv[data-tab]               { --a1: #7c3aed; --a2: #a855f7; --a3: #6d28d9; 
   .grid-2, .grid-3, .side { grid-template-columns: 1fr; }
   .inv .nav .btn-ghost { display: none; }
   .brand { font-size: 0; gap: 0; }
-  .brand .brand-mark { width: 26px; height: 26px; }
+  .brand .brand-mark { width: 30px; height: 30px; }
   .chart-main { height: 320px; }
   .fng { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .qgrid { grid-template-columns: repeat(2, 1fr); }
