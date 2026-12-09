@@ -15,6 +15,7 @@
   <img alt="Express 5" src="https://img.shields.io/badge/express-5-000?logo=express&logoColor=white" />
   <img alt="No sign-up" src="https://img.shields.io/badge/sign--up-none-000" />
   <img alt="Free" src="https://img.shields.io/badge/price-free-000" />
+  <a href="https://x.com/rotanagentxyz"><img alt="Follow on X" src="https://img.shields.io/badge/follow-%40rotanagentxyz-000?logo=x&logoColor=white" /></a>
 </p>
 
 ---
