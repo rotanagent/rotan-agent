@@ -12,7 +12,7 @@
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
-  const NAMES = { ronan: 'Rotan', sage: 'Sage', vera: 'Vera', sterling: 'Sterling', lyra: 'Lyra', clara: 'Clara', atlas: 'Atlas', nova: 'Nova' };
+  const NAMES = { ronan: 'Rotan', sage: 'Sage', vera: 'Vera', sterling: 'Sterling', lyra: 'Lyra', clara: 'Clara', atlas: 'Atlas', nova: 'Nova', scout: 'Scout' };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------------- Ambient light ---------------- */

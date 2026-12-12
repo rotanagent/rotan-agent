@@ -1015,6 +1015,8 @@ html, body { background: #000; }
 [data-agent="atlas"] { --c: #34d399; --c2: #047857; }
 /* Nova — anime guide (indigo) */
 [data-agent="nova"] { --c: #818cf8; --c2: #4338ca; }
+/* Scout — token scout (magenta) */
+[data-agent="scout"] { --c: #e879f9; --c2: #a21caf; }
 /* 7 cards in a 3-column grid: centre the last one */
 .team-grid .member:last-child:nth-child(3n + 1) { grid-column: 2; }
 @media (max-width: 1000px) { .team-grid .member:last-child:nth-child(3n + 1) { grid-column: auto; } }
@@ -1199,6 +1201,7 @@ html, body { background: #000; }
 .ambient[data-agent="clara"]    { --a1: #f43f5e; }
 .ambient[data-agent="atlas"]    { --a1: #34d399; }
 .ambient[data-agent="nova"]     { --a1: #818cf8; }
+.ambient[data-agent="scout"]    { --a1: #e879f9; }
 .ambient i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .22; will-change: transform; }
 .ambient i:nth-child(1) { width: 60vw; height: 60vw; left: -18vw; top: -22vw; background: radial-gradient(circle, var(--a1), transparent 65%); animation: ambA 26s ease-in-out infinite alternate; }
 .ambient i:nth-child(2) { width: 52vw; height: 52vw; right: -16vw; bottom: -20vw; background: radial-gradient(circle, var(--a1), transparent 65%); opacity: .18; animation: ambB 32s ease-in-out infinite alternate; }

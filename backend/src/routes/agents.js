@@ -4,6 +4,7 @@ import { chatStream, chatOnce, HttpError } from '../lib/llm.js';
 import { runTool } from '../tools/index.js';
 import { resolveSymbol, getChart, news, search } from '../lib/market.js';
 import * as anime from '../lib/anime.js';
+import * as crypto from '../lib/crypto.js';
 import { analyze } from '../lib/indicators.js';
 import { geocode, placesAround, mapLink } from '../lib/travel.js';
 
@@ -475,6 +476,81 @@ End with "## Where to start" — one sentence naming your single top pick and wh
   },
 };
 
+/* Scout — Token scout for traders: type a coin name → the real token, safety checks, liquidity, flow and a rule-based risk level */
+const usd = (n) => n === null || n === undefined ? 'n/a' : '$' + (n >= 1e9 ? `${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : n >= 1 ? n.toFixed(2) : String(Number(n.toPrecision(3))));
+// Words that are never the coin — used when the AI misses the ticker
+const NOT_COIN = new Set('cek check apa aman safe nggak gak ga engga enggak tidak is it a an the this that ini itu yang dan and or vs versus to of for on in di ke rug rugpull scam token koin coin crypto kripto harga price beli buy jual sell gimana bagaimana how what why should i aku saya gw gue bro dong sih kah ya legit good bagus worth naik turun pump dump now sekarang today hari mau want tolong please tell me about analisa analysis chart pumping pump moving trending trend hot new best top coins tokens memecoin memecoins lagi rame yg apa2'.split(' '));
+function guessTickers(text) {
+  const words = String(text).match(/\$?[A-Za-z][A-Za-z0-9]{1,14}/g) || [];
+  const scored = words.map((w) => ({ w: w.replace(/^\$/, ''), s: (w.startsWith('$') ? 3 : 0) + (w === w.toUpperCase() && w.length <= 8 ? 2 : 0) }))
+    .filter((x) => !NOT_COIN.has(x.w.toLowerCase()));
+  return [...new Set(scored.sort((a, b) => b.s - a.s).map((x) => x.w))].slice(0, 1);
+}
+const pct = (n) => n === null || n === undefined ? 'n/a' : `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+AGENTS.scout = {
+  options: { check: 'check', trending: 'trending' },
+  defaultOption: 'check',
+  reasoning: 'low',
+  async prepare(text, opt, step) {
+    step('Reading which coin you mean');
+    const plan = await thinkJSON(
+      'Extract what a crypto trader asks about. Return JSON {"mode": "check" | "compare" | "trending", "coins": ["<coin name or ticker exactly as the user wrote it, without $>", ...]} — at most 2 coins. A coin is usually a short ticker or name (BTC, PEPE, WIF, BONK, dogwifhat, Solana) — include it even if you do not recognise it; a word that is not normal language is probably the coin. trending = what is hot/moving now with NO specific coin. compare = two coins. Examples: "cek WIF aman nggak?" → {"mode":"check","coins":["WIF"]}; "is bonk a rug" → {"mode":"check","coins":["bonk"]}; "PEPE vs SHIB" → {"mode":"compare","coins":["PEPE","SHIB"]}; "what is pumping today" → {"mode":"trending","coins":[]}.',
+      text, 200,
+    ) || {};
+    let coins = (plan.coins || []).filter((c) => typeof c === 'string' && c.trim()).map((c) => c.trim().replace(/^\$/, '')).slice(0, 2);
+    if (!coins.length && plan.mode !== 'trending' && opt !== 'trending') coins = guessTickers(text); // the AI missed it
+    const mode = opt === 'trending' && !coins.length ? 'trending' : (plan.mode === 'trending' && !coins.length ? 'trending' : coins.length ? 'check' : 'trending');
+
+    if (mode === 'trending') {
+      step('Checking what traders are searching right now');
+      const list = await crypto.trendingCoins(10).catch(() => []);
+      if (!list.length) throw new HttpError(502, 'Market data is busy right now. Please try again in a minute.');
+      return {
+        system: `You are Scout, a sharp, honest token scout for traders. Today is ${today()}.
+Using ONLY the numbered list (CoinGecko trending searches), write: one line on the overall mood; "## What’s moving" — the 4–6 most notable coins, each one line with its 24h move and why it might be trending ONLY if obvious from the data (otherwise just describe the move); "## Before you chase it" — 3 short, practical risk reminders (trending ≠ safe, check the real contract, size positions small). Say these are searches, not buy signals. Plain words, no hype. End with a one-line "Not financial advice" disclaimer in the user’s language. ${SAME_LANG}`,
+        user: `Request: ${text}\n\nTrending on CoinGecko now:\n${list.map((c, i) => `[${i + 1}] ${c.name} (${c.symbol}) — price ${usd(c.price)} · 24h ${pct(c.change24h)} · market cap ${c.marketCap || 'n/a'} · rank ${c.rank ?? 'n/a'}`).join('\n')}`,
+        sources: list.map((c) => ({ title: `CoinGecko: ${c.name}`, url: c.url })),
+        scout: { mode: 'trending', trending: list },
+      };
+    }
+
+    const tokens = [];
+    for (const c of coins) {
+      step(`Finding the real ${c.toUpperCase()} — checking for copycats`);
+      const t = await crypto.scout(c).catch(() => null);
+      if (t) {
+        step(t.native ? `${t.symbol} runs on its own blockchain — no token contract to scan` : t.address ? `Scanning the ${t.symbol} contract on ${t.chain}` : `Reading ${t.symbol} market data`);
+        tokens.push(t);
+      }
+    }
+    if (!tokens.length) throw new HttpError(422, `Scout couldn’t find “${coins.join(', ')}”. Try the coin’s name or ticker, like “PEPE” or “dogwifhat”.`);
+    step('Weighing the risks');
+    const block = (t, i) => {
+      const m = t.market, sec = t.security;
+      return `[${i + 1}] ${t.name} (${t.symbol}) — chain: ${t.chain || 'n/a'}${t.listed === false ? ' · NOT listed on CoinGecko' : t.rank ? ` · CoinGecko rank #${t.rank}` : ''}
+Price ${usd(m.price)} · 1h ${pct(m.change1h)} · 24h ${pct(m.change24h)} · 7d ${pct(m.change7d)} · ${m.athDrawdown !== null ? `${m.athDrawdown.toFixed(0)}% from all-time high` : ''}
+Market cap ${usd(m.marketCap)} · 24h volume ${usd(m.volume24h)} · DEX liquidity ${usd(m.liquidity)} across ${m.pools} pools · trading for ${m.pairAgeDays ?? 'n/a'} days
+Last 24h on the main DEX pool: ${m.buys24h ?? 'n/a'} buys vs ${m.sells24h ?? 'n/a'} sells
+Safety (${sec?.source || 'not available'}): ${sec ? sec.checks.map((c) => `${c.ok ? 'PASS' : 'FAIL'} ${c.label}${c.note ? ` (${c.note})` : ''}`).join('; ') : t.native ? 'native coin, no contract' : 'could not be checked'}${sec?.holders ? ` · ${sec.holders} holders` : ''}${sec?.top10Pct ? ` · top 10 wallets ≈ ${sec.top10Pct}%` : ''}
+Copycats: ${t.copycats.count} other tokens use the ticker ${t.symbol}
+RISK LEVEL (fixed rules): ${t.risk.level} — ${t.risk.reasons.map((r) => `${r.level}: ${r.why}`).join('; ')}`;
+    };
+    return {
+      system: `You are Scout, a sharp, honest token scout for traders. Today is ${today()}.
+Use ONLY the data below. Never invent numbers, never predict prices, never tell the user to buy or sell.
+Structure: "**Bottom line:**" one or two sentences (state the RISK LEVEL exactly as given and the main reason).
+"## Safety check" — the important PASS/FAIL items in plain words (skip boring passes if many).
+"## Market" — price action, liquidity, volume and the buy/sell balance in plain words (what it means for getting in and out).
+"## Watch out" — 2–4 bullets: the real risks, including copycat tokens with the same ticker.
+${tokens.length > 1 ? 'Add "## Side by side" as a small table comparing the two.' : ''}
+Explain jargon in a few words the first time (liquidity, mint authority, honeypot). End with a one-line disclaimer in the user’s language meaning: "Not financial advice — always verify the contract yourself." ${SAME_LANG}`,
+      user: `Request: ${text}\n\n${tokens.map(block).join('\n\n')}`,
+      sources: tokens.flatMap((t) => [t.links.chart && { title: `${t.symbol} chart (DexScreener)`, url: t.links.chart }, t.links.security && { title: `${t.symbol} security report`, url: t.links.security }, t.links.coingecko && { title: `${t.symbol} on CoinGecko`, url: t.links.coingecko }].filter(Boolean)),
+      scout: { mode: 'check', tokens },
+    };
+  },
+};
+
 /* Rotan — Captain: reads any task and hands it to the right teammate */
 const TEAM = {
   sage: 'Sage (Researcher): research questions, comparisons, "what is the latest on…", or a link/URL to summarize',
@@ -483,6 +559,7 @@ const TEAM = {
   lyra: 'Lyra (Writer): rewriting, polishing, shortening, making text formal, drafting replies, social captions, translating text',
   clara: 'Clara (Tutor): explaining a concept, word or topic in simple terms, or quizzing the user on it',
   atlas: 'Atlas (Travel Planner): planning a trip or holiday, a day-by-day itinerary, things to do in a place, a travel budget',
+  scout: 'Scout (Token Scout): a crypto token or memecoin — is it safe or a scam/rug, its liquidity, holders, what is trending or pumping in crypto right now',
   nova: 'Nova (Anime Guide): anime or manga — what to watch or read next, shows like X, what is airing this season, is a show worth it, where to watch it',
 };
 AGENTS.ronan = {
@@ -550,6 +627,7 @@ router.post('/:id', async (req, res) => {
     if (job.charts?.length) send('charts', { symbols: job.charts });
     if (job.places?.length) send('places', { places: job.places });
     if (job.anime?.length) send('anime', { items: job.anime });
+    if (job.scout) send('scout', job.scout);
     const userContent = previous
       ? `Conversation so far:\nUser: ${previous.question}\nYou answered: ${previous.answer}\n\nThe user's follow-up: ${text}\n(As a standalone task: ${task})\n\n${job.user}`
       : job.user;

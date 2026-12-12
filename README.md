@@ -5,8 +5,8 @@
 <h1 align="center">Rotan Agent</h1>
 
 <p align="center">
-  <b>Your AI team.</b> Captain Rotan and seven specialists who research the web, fact-check viral messages,
-  read the markets, write for you, explain anything, plan your trips and find your next anime — each with their own job.<br/>
+  <b>Your AI team.</b> Captain Rotan and eight specialists who research the web, fact-check viral messages,
+  read the markets, scan crypto tokens, write for you, explain anything, plan your trips and find your next anime — each with their own job.<br/>
   Free · no sign-up · live data with real sources.<br/><br/>
   <b>👉 Try it live: <a href="https://rotanagent.xyz">rotanagent.xyz</a></b>
 </p>
@@ -28,7 +28,7 @@
 2. [What is Rotan Agent?](#what-is-rotan-agent)
 3. [Meet the team](#meet-the-team)
 4. [The agents in action](#the-agents-in-action)
-   — [Rotan](#rotan--captain) · [Sage](#sage--researcher) · [Vera](#vera--fact-checker) · [Sterling](#sterling--market-analyst) · [Lyra](#lyra--writer) · [Clara](#clara--tutor) · [Atlas](#atlas--travel-planner) · [Nova](#nova--anime-guide)
+   — [Rotan](#rotan--captain) · [Sage](#sage--researcher) · [Vera](#vera--fact-checker) · [Sterling](#sterling--market-analyst) · [Lyra](#lyra--writer) · [Clara](#clara--tutor) · [Atlas](#atlas--travel-planner) · [Nova](#nova--anime-guide) · [Scout](#scout--token-scout)
 5. [Rotan Markets](#rotan-markets)
 6. [How it works](#how-it-works)
 7. [Real data, not made up](#real-data-not-made-up)
@@ -57,7 +57,7 @@
 ## What is Rotan Agent?
 
 Most AI apps give you **one chatbot** that tries to do everything. Rotan Agent gives you **a team**:
-eight agents, each built for **one job**, each with its own way of gathering real data before it answers.
+nine agents, each built for **one job**, each with its own way of gathering real data before it answers.
 
 - **Pick a specialist** — or hand any task to **Rotan**, the captain, and he sends it to the right teammate.
 - **Watch them work.** Every step is shown live: what they search, which pages they read, when they start writing.
@@ -77,6 +77,7 @@ eight agents, each built for **one job**, each with its own way of gathering rea
 | <img src="frontend/agents/clara.jpg" width="90" /> | **Clara** | Tutor | Something confusing | A plain-words explanation with an analogy, an example, a quiz and flashcards |
 | <img src="frontend/agents/atlas.jpg" width="90" /> | **Atlas** | Travel planner | Where, how long, budget, interests | A day-by-day plan with real places on a map, the weather forecast and an estimated budget in local money |
 | <img src="frontend/agents/nova.jpg" width="90" /> | **Nova** | Anime guide | A show you loved, a mood or a genre | Real titles with scores, episodes, trailers and where to watch legally — anime or manga |
+| <img src="frontend/agents/scout.jpg" width="90" /> | **Scout** | Token scout | Just a coin’s name or ticker — no contract address | The real token, a contract safety scan, liquidity & buy/sell flow, a copycat warning and a rule-based risk level |
 
 ---
 
@@ -181,6 +182,20 @@ Every pick is a **real title from AniList**, shown as a poster card.
 - Modes: **Recommend** (“like Frieren”) · **Airing now** (this season) · **Top rated** (first seasons only, no sequels) · **Manga**.
 - Adult titles are always filtered out.
 
+### Scout — Token Scout
+
+<img src=".github/screens/agent-scout.jpg" alt="Scout scanning dogwifhat: risk level, safety checks, buy/sell flow and a copycat warning" width="70%" />
+
+**Check a coin before you trade it — just type its name.** No contract address, no numbers.
+
+- **Finds the real token.** Tickers get copied all the time — Scout looks the coin up on CoinGecko, finds its real contract and the chain where it actually trades, and **warns you how many copycats use the same ticker** (24 for WIF, 26 for PEPE when we tested).
+- **Contract safety scan** (GoPlus, plus RugCheck on Solana): honeypot, buy/sell tax, mint & freeze authority, hidden owner, ownership renounced, pausable trading, blacklist, locked liquidity.
+- **Market in one glance:** price, 24h/7d move, liquidity, volume, market cap, how long it has traded, holders, top-10 wallet share and the **buy vs sell** balance.
+- **Risk level from fixed rules — not AI:** Low · Medium · High · Very high, with every reason listed.
+- **Trending now:** what traders are searching on CoinGecko — tap any coin to scan it.
+- The real contract address with a **Copy** button, plus links to the chart and the full security report.
+- **Not financial advice** — it never says buy or sell.
+
 ---
 
 ## Rotan Markets
@@ -215,7 +230,7 @@ flowchart LR
 
 1. **You give a task** — to a specialist or to Rotan.
 2. **The agent gathers real data first.** Each agent has its own fixed pipeline: Sage and Vera search and read pages,
-   Sterling loads prices and news, Atlas finds places and the forecast, Clara looks the topic up, Nova queries AniList.
+   Sterling loads prices and news, Atlas finds places and the forecast, Clara looks the topic up, Nova queries AniList, Scout finds the real token and scans its contract.
 3. **An AI model writes the answer from that data** and cites it. The answer is **streamed** to the page,
    together with every step, the sources, charts or map pins.
 4. **Ask a follow-up** — the agent remembers the last question and answer.
@@ -237,6 +252,7 @@ The page receives a stream of events: `step` → `assigned` → `sources` / `cha
 | Places for trips | OpenTripMap (or Wikipedia geosearch without a key) · maps © OpenStreetMap |
 | Weather & geocoding | Open-Meteo |
 | Exchange rates | open.er-api.com |
+| Crypto tokens | CoinGecko (find the real coin) · DexScreener (pools, liquidity, buys/sells) · GoPlus & RugCheck (contract security) |
 | Anime & manga | AniList (scores, episodes, trailers, official streaming links) |
 
 Anything illustrative on the landing page is labelled **Example**. The full list with live status is on
@@ -301,7 +317,7 @@ All endpoints are public and read-only (no keys are ever returned).
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/agents` | List agents and their modes |
-| `POST` | `/api/agents/:id` | Run an agent — `id` is `ronan`, `sage`, `vera`, `sterling`, `lyra`, `clara`, `atlas` or `nova`. Returns an SSE stream |
+| `POST` | `/api/agents/:id` | Run an agent — `id` is `ronan`, `sage`, `vera`, `sterling`, `lyra`, `clara`, `atlas`, `nova` or `scout`. Returns an SSE stream |
 | `GET` | `/api/health` | Server status, providers, and the last **real** AI test |
 
 ```bash
@@ -402,7 +418,7 @@ rotan-agent/
 │   │   │                        rotation, cool-down and auto-disable
 │   │   │
 │   │   ├── routes/
-│   │   │   ├── agents.js        The eight agents — one pipeline each (gather data → write
+│   │   │   ├── agents.js        The nine agents — one pipeline each (gather data → write
 │   │   │   │                    with sources) · Rotan’s routing · language rule · SSE stream
 │   │   │   ├── market.js        Markets API: overview, quotes, search, charts + analysis,
 │   │   │   │                    news, sentiment, scanner, monthly-investing backtest
@@ -413,6 +429,7 @@ rotan-agent/
 │   │   │   ├── market.js        Yahoo Finance · Google News · Fear & Greed · CoinGecko trending
 │   │   │   ├── indicators.js    SMA, EMA, RSI, MACD, Bollinger, ATR, support/resistance,
 │   │   │   │                    and the Buy / Neutral / Sell signal score
+│   │   │   ├── crypto.js        Scout: real-token lookup, copycats, GoPlus/RugCheck scan, risk rules
 │   │   │   ├── anime.js         AniList: similar titles, this season, trending, top rated
 │   │   │   └── travel.js        Geocoding locked to the right country · places (OpenTripMap
 │   │   │                        or Wikipedia) · distances
@@ -506,7 +523,7 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 | **Dec 8, 2026** | First version: seven agents, markets dashboard, code published on GitHub |
 | **Dec 9, 2026** | Custom result views — Vera’s verdict card, Clara’s quiz & flashcards, Lyra’s before/after · new logo · social links |
 | **Dec 12, 2026** | Live at **rotanagent.xyz** · intro video · real AI health check · Atlas weather & language fixes · new typography · About page |
-| **Dec 13, 2026** | New agent **Nova, the anime guide** — real AniList titles with trailers and legal streaming links · full README guide |
+| **Dec 13, 2026** | New agents: **Nova, the anime guide** (real AniList titles, trailers, legal streaming links) and **Scout, the token scout** (real token, safety scan, copycat warning, rule-based risk) · full README guide |
 
 ## Links
 
@@ -518,4 +535,4 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 ## Disclaimer
 
 Agents can make mistakes — double-check anything important. Market data may be delayed and nothing here is financial advice.
-Trip budgets are estimates. Rotan, Sage, Vera, Sterling, Lyra, Clara, Atlas and Nova are Rotan Agent’s own original characters.
+Trip budgets are estimates. Rotan, Sage, Vera, Sterling, Lyra, Clara, Atlas, Nova and Scout are Rotan Agent’s own original characters.

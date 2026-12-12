@@ -78,6 +78,15 @@ const AGENTS = {
     options: [['recommend', 'Recommend'], ['season', 'Airing now'], ['top', 'Top rated'], ['manga', 'Manga']],
     done: 'Here are your picks — tap a poster for the trailer or where to watch.',
   },
+  scout: {
+    name: 'Scout', role: 'Token Scout', label: 'Token report',
+    task: 'Type a coin’s name — she finds the real token, scans it for traps and rates the risk.',
+    greet: "Scout here. Just type a coin’s name — I’ll find the real one, check it for traps and tell you the risk straight.",
+    placeholder: 'e.g. “is WIF safe?”, “check BONK”, “PEPE vs SHIB” — no contract address needed',
+    example: 'Is WIF safe to trade?',
+    options: [['check', 'Check a coin'], ['trending', 'Trending now']],
+    done: 'Scan complete. Risk level, safety checks and copycats are below — not financial advice.',
+  },
 };
 
 const el = {
@@ -220,6 +229,7 @@ async function run(followUp = '') {
   el.charts.innerHTML = '';
   el.map.hidden = true;
   const ag = document.getElementById('animeGrid'); if (ag) { ag.innerHTML = ''; ag.hidden = true; }
+  const sb = document.getElementById('scoutBox'); if (sb) { sb.innerHTML = ''; sb.hidden = true; }
   if (!followUp) saveHistory(id, text);
   el.asked.textContent = previous ? `Follow-up: ${text}` : '';
   el.asked.hidden = !previous;
@@ -273,6 +283,7 @@ async function run(followUp = '') {
         else if (event === 'charts') { drawCharts(d.symbols || []); }
         else if (event === 'places') { drawMap(d.places || []); }
         else if (event === 'anime') { drawAnime(d.items || []); }
+        else if (event === 'scout') { drawScout(d); }
         else if (event === 'token') { resultText += d.content; if (!frame) frame = requestAnimationFrame(() => paint(true)); }
         else if (event === 'error') throw new Error(d.message || 'Something went wrong.');
       }
@@ -324,6 +335,7 @@ el.opts.addEventListener('click', (e) => {
   if (!b) return;
   selectOpt(b.dataset.opt);
   chosen[current] = b.dataset.opt;
+  if (current === 'scout' && b.dataset.opt === 'trending' && !el.task.value.trim()) { el.task.value = 'What’s trending in crypto right now?'; updateCount(); }
   store.set('rotan.agentOptions', chosen);
 });
 el.task.addEventListener('input', updateCount);
@@ -491,6 +503,11 @@ const GUIDE = {
     input: '<b>Type what confuses you here</b>, or paste a hard paragraph.',
     opts: '<b>Choose the level:</b> Super simple, Normal or In depth. Pick <b>Quiz me</b> to test yourself.',
   },
+  scout: {
+    hi: 'Scout here. I check coins <b>before</b> you trade them.',
+    input: '<b>Just type a coin’s name</b> — like “WIF” or “dogwifhat”. No contract address, no numbers.',
+    opts: '<b>Check a coin</b> for a full safety scan, or <b>Trending now</b> to see what traders are searching.',
+  },
   nova: {
     hi: 'Hey, I’m <b>Nova</b>, your anime guide. Two clicks and you’ll have something great to watch.',
     input: '<b>Type a show you loved</b>, a mood or a genre — or ask “is it worth it?” about any title.',
@@ -528,6 +545,8 @@ function resultTour(id) {
   if (!el.map.hidden) steps.push({ target: '#tripMap', text: '<b>Tap a pin</b> on the map to see the place and open it in Google Maps.' });
   if (el.charts.children.length) steps.push({ target: '#charts', text: 'These are the <b>live charts</b> I read for you.' });
   const ag = document.getElementById('animeGrid');
+  const sbx = document.getElementById('scoutBox');
+  if (sbx && !sbx.hidden) steps.push({ target: '#scoutBox', text: 'The <b>risk level</b> comes from fixed rules, not AI. Check the <b>copycat warning</b> and copy the real contract before you buy.' });
   if (ag && !ag.hidden) steps.push({ target: '#animeGrid', text: 'Real titles from AniList. <b>Tap ▶ Trailer</b> to watch it, or a platform to see where it’s streaming.' });
   steps.push({ target: '.result-actions', round: 999, text: '<b>Copy</b> the answer, <b>download</b> it, or <b>share</b> a link with a friend.' });
   if (!el.follow.hidden) steps.push({ target: '#followForm', text: 'Want more? <b>Ask a follow-up here</b> — I remember what we just talked about.', doneLabel: 'Nice' });
@@ -724,3 +743,48 @@ function drawAnime(items) {
   }).join('');
   box.hidden = false;
 }
+
+/* ---------------- Token report (Scout) — DexScreener, GoPlus, RugCheck, CoinGecko ---------------- */
+const money = (n) => n === null || n === undefined ? '—' : n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : n >= 1 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `$${Number(n.toPrecision(3))}`;
+const chg = (n) => n === null || n === undefined ? '<span class="mut">—</span>' : `<span class="${n >= 0 ? 'up' : 'dn'}">${n >= 0 ? '+' : ''}${n.toFixed(1)}%</span>`;
+const RISK = { Low: 'low', Medium: 'med', High: 'high', 'Very high': 'vhigh' };
+function drawScout(d) {
+  const box = document.getElementById('scoutBox'); if (!box) return;
+  if (d.mode === 'trending') {
+    box.innerHTML = `<div class="sc-trend"><div class="sc-th">Trending searches on CoinGecko · tap one to scan it</div>${(d.trending || []).map((c, i) => `
+      <button type="button" class="sc-row" data-scan="${esc(c.symbol)}"><span class="sc-i">${i + 1}</span>${c.image ? `<img src="${esc(c.image)}" alt="" referrerpolicy="no-referrer">` : ''}
+      <b>${esc(c.name)}</b><span class="mut">${esc(c.symbol)}</span><span class="sc-p">${money(c.price)}</span>${chg(c.change24h)}<span class="sc-go">Scan →</span></button>`).join('')}</div>`;
+    box.hidden = false; return;
+  }
+  box.innerHTML = (d.tokens || []).map((t) => {
+    const m = t.market, sec = t.security, r = t.risk;
+    const total = (m.buys24h || 0) + (m.sells24h || 0), buyPct = total ? Math.round((m.buys24h / total) * 100) : null;
+    const stats = [['Price', money(m.price)], ['24h', chg(m.change24h)], ['7d', chg(m.change7d)], ['Liquidity', money(m.liquidity)], ['Volume 24h', money(m.volume24h)], ['Market cap', money(m.marketCap)],
+      ['Trading for', m.pairAgeDays === null ? '—' : m.pairAgeDays >= 365 ? `${(m.pairAgeDays / 365).toFixed(1)} yrs` : `${m.pairAgeDays} days`], ['Holders', sec?.holders ? sec.holders.toLocaleString('en-US') : '—'], ['Top 10 wallets', sec?.top10Pct ? `${Math.round(sec.top10Pct)}%` : '—']];
+    return `<article class="sc-card sc-${RISK[r.level] || 'med'}">
+      <header class="sc-head">${t.image ? `<img src="${esc(t.image)}" alt="" referrerpolicy="no-referrer">` : ''}
+        <div><b>${esc(t.name)}</b> <span class="mut">${esc(t.symbol)}</span><div class="sc-chips">${t.chain ? `<i>${esc(t.chain)}</i>` : ''}${t.listed ? `<i>CoinGecko${m.rank ? ` #${m.rank}` : ''}</i>` : t.listed === false ? '<i class="warn">Not on CoinGecko</i>' : ''}</div></div>
+        <div class="sc-risk"><small>Risk</small><b>${esc(r.level)}</b></div></header>
+      <div class="sc-stats">${stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+      ${buyPct !== null ? `<div class="sc-flow"><div class="sc-fl"><span>Buys ${m.buys24h}</span><span>Sells ${m.sells24h}</span></div><div class="sc-bar"><i style="width:${buyPct}%"></i></div><small class="mut">Last 24h on the main pool</small></div>` : ''}
+      ${sec ? `<ul class="sc-checks">${sec.checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}"><span>${c.ok ? '✓' : '✗'}</span>${esc(c.ok ? c.label : c.bad)}</li>`).join('')}</ul>` : `<p class="mut sc-na">${t.native ? 'Runs on its own blockchain — there is no token contract to scan.' : 'Contract safety can’t be scanned on this chain.'}</p>`}
+      <div class="sc-why"><small>Why “${esc(r.level)}”</small>${r.reasons.filter((x) => x.level !== 'info').map((x) => `<p>• ${esc(x.why)}</p>`).join('') || '<p>• No red flags in the checks we ran</p>'}</div>
+      ${t.copycats.count >= 3 && !t.native ? `<div class="sc-copy">⚠ <b>${t.copycats.count} other tokens</b> use the ticker ${esc(t.symbol)}${t.copycats.chains.length ? ` (on ${esc(t.copycats.chains.join(', '))})` : ''}. Make sure you buy the real one:</div>` : ''}
+      ${t.address ? `<div class="sc-addr"><code>${esc(t.address)}</code><button type="button" data-copy="${esc(t.address)}">Copy</button></div>` : ''}
+      <div class="sc-links">${t.links.chart ? `<a href="${esc(t.links.chart)}" target="_blank" rel="noopener">Chart</a>` : ''}${t.links.security ? `<a href="${esc(t.links.security)}" target="_blank" rel="noopener">Security report</a>` : ''}${t.links.coingecko ? `<a href="${esc(t.links.coingecko)}" target="_blank" rel="noopener">CoinGecko</a>` : ''}${t.links.website ? `<a href="${esc(t.links.website)}" target="_blank" rel="noopener">Website</a>` : ''}</div>
+      <p class="sc-nfa">Risk level from fixed rules on live data · not financial advice</p>
+    </article>`;
+  }).join('');
+  box.hidden = false;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-scan]'); if (!b) return;
+  el.task.value = `Check ${b.dataset.scan}`; updateCount();
+  const chk = el.opts.querySelector('[data-opt="check"]'); if (chk) chk.click();
+  window.scrollTo({ top: el.form.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+  setTimeout(() => el.form.requestSubmit(), 350);
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.sc-addr [data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy'; }, 1300); } catch {}
+});
