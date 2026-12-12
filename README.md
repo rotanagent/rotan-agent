@@ -21,6 +21,13 @@
 
 ---
 
+## Watch the intro
+
+<p align="center">
+  <a href=".github/rotan-intro.mp4"><img src=".github/rotan-intro.gif" alt="Rotan Agent intro video — meet the seven agents" width="100%" /></a><br/>
+  <sub>28-second intro · <a href=".github/rotan-intro.mp4">download the full-quality video (MP4)</a></sub>
+</p>
+
 ## Meet the team
 
 | | Agent | Job | What you give them | What you get back |
