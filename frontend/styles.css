@@ -1329,3 +1329,19 @@ body { font-feature-settings: normal; letter-spacing: 0; word-spacing: .05em; }
 /* form fields and buttons don't inherit spacing by default */
 input, textarea, select, button { font-family: inherit; word-spacing: .05em; letter-spacing: 0; }
 input::placeholder, textarea::placeholder { word-spacing: .05em; }
+
+/* ===== ABOUT page ===== */
+.doc ol { padding-left: 22px; display: grid; gap: 8px; }
+.doc-table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: .95rem; }
+.doc-table th, .doc-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
+.doc-table th { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #a1a1aa; font-weight: 700; }
+.doc-table td:first-child { font-weight: 600; white-space: nowrap; }
+.about-status { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); font-weight: 600; margin: 0 0 6px; }
+.about-status i { width: 10px; height: 10px; border-radius: 50%; background: #a1a1aa; flex: none; }
+.about-status[data-state="on"] i { background: #34d399; box-shadow: 0 0 12px #34d399; }
+.about-status[data-state="off"] i { background: #f43f5e; }
+.changelog li b { white-space: nowrap; }
+.nav-links a[aria-current="page"] { color: #fff; }
+@media (max-width: 640px) { .doc-table td:first-child { white-space: normal; } }
+.doc p a, .doc li a, .doc td a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.45); }
+.doc p a:hover, .doc li a:hover, .doc td a:hover { text-decoration-color: #fff; }

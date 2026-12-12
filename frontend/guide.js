@@ -171,11 +171,19 @@
     return true;
   }
 
-  window.RotanGuide = { start, isActive: () => !!active, stop: () => active?.end(false) };
+  // First-visit tours wait until a real person moves, taps or types, so the page itself is seen first
+  // (and link previews, screenshots and site checkers never get a popup covering the content).
+  function whenEngaged(fn, delay = 900) {
+    const evs = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"];
+    const go = () => { evs.forEach((e) => removeEventListener(e, go, true)); setTimeout(fn, delay); };
+    evs.forEach((e) => addEventListener(e, go, { capture: true, passive: true }));
+  }
+
+  window.RotanGuide = { start, whenEngaged, isActive: () => !!active, stop: () => active?.end(false) };
 
   /* ---------------- Landing: Rotan shows first-time visitors around ---------------- */
   if (document.querySelector('.hero') && !document.body.classList.contains('agents-page')) {
-    setTimeout(() => {
+    whenEngaged(() => {
       if (scrollY > 200) return; // they are already exploring
       start([
         { text: 'Yo, welcome! I’m <b>Rotan</b>, captain of this team. Let me show you around — it takes 20 seconds. You can skip anytime.' },
@@ -184,6 +192,6 @@
         { target: '.nav-links a[href="/investor.html"]', click: true, round: 999, text: 'Want live prices for stocks and crypto? <b>Click Markets</b> up here.' },
         { text: 'That’s it! Scroll down to see us at work, or hit <b>Meet the team</b> whenever you’re ready.' },
       ], { host: 'ronan', key: 'rotan.tour.home' });
-    }, 1800);
+    }, 1400);
   }
 })();

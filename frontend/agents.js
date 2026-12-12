@@ -517,7 +517,7 @@ function resultTour(id) {
 }
 document.addEventListener('rotan:agent', (e) => setTimeout(() => agentTour(e.detail.id), 500));
 document.addEventListener('rotan:done', (e) => resultTour(e.detail.id));
-document.addEventListener('DOMContentLoaded', () => setTimeout(() => agentTour(current), 700));
+document.addEventListener('DOMContentLoaded', () => (window.RotanGuide?.whenEngaged || ((f) => setTimeout(f, 700)))(() => agentTour(current)));
 $('#tourBtn').addEventListener('click', () => agentTour(current, true));
 
 /* =========================================================

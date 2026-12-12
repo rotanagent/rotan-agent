@@ -95,7 +95,7 @@ for (const file of ['leaflet.js', 'leaflet.css']) {
 
 // Frontend (landing page & app) disajikan dari folder ../frontend
 const FRONTEND = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../frontend');
-const PAGES = ['/', '/agents.html', '/investor.html', '/privacy.html'];
+const PAGES = ['/', '/agents.html', '/investor.html', '/about.html', '/privacy.html'];
 const origin = (req) => config.publicUrl || `${req.protocol}://${req.get('host')}`;
 
 // Browsers ask for /favicon.ico on their own — serve the PNG logo
