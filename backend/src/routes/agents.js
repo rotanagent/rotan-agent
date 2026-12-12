@@ -507,7 +507,7 @@ AGENTS.scout = {
       if (!list.length) throw new HttpError(502, 'Market data is busy right now. Please try again in a minute.');
       return {
         system: `You are Scout, a sharp, honest token scout for traders. Today is ${today()}.
-Using ONLY the numbered list (CoinGecko trending searches), write: one line on the overall mood; "## What’s moving" — the 4–6 most notable coins, each one line with its 24h move and why it might be trending ONLY if obvious from the data (otherwise just describe the move); "## Before you chase it" — 3 short, practical risk reminders (trending ≠ safe, check the real contract, size positions small). Say these are searches, not buy signals. Plain words, no hype. End with a one-line "Not financial advice" disclaimer in the user’s language. ${SAME_LANG}`,
+Using ONLY the numbered list (CoinGecko trending searches), write: one line on the overall mood; "## What’s moving" — the 4–6 most notable coins, each one line with its 24h move and size — describe the move only, never guess why it is moving; "## Before you chase it" — 3 short, practical risk reminders (trending ≠ safe, check the real contract, size positions small). Say these are searches, not buy signals. Plain words, no hype. End with a one-line "Not financial advice" disclaimer in the user’s language. ${SAME_LANG}`,
         user: `Request: ${text}\n\nTrending on CoinGecko now:\n${list.map((c, i) => `[${i + 1}] ${c.name} (${c.symbol}) — price ${usd(c.price)} · 24h ${pct(c.change24h)} · market cap ${c.marketCap || 'n/a'} · rank ${c.rank ?? 'n/a'}`).join('\n')}`,
         sources: list.map((c) => ({ title: `CoinGecko: ${c.name}`, url: c.url })),
         scout: { mode: 'trending', trending: list },
@@ -539,7 +539,7 @@ RISK LEVEL (fixed rules): ${t.risk.level} — ${t.risk.reasons.map((r) => `${r.l
       system: `You are Scout, a sharp, honest token scout for traders. Today is ${today()}.
 Use ONLY the data below. Never invent numbers, never predict prices, never tell the user to buy or sell.
 Structure: "**Bottom line:**" one or two sentences (state the RISK LEVEL exactly as given and the main reason).
-"## Safety check" — the important PASS/FAIL items in plain words (skip boring passes if many).
+"## Safety check" — the important items in plain words, each starting with ✓ or ✗ (never write PASS/FAIL; skip boring passes if many).
 "## Market" — price action, liquidity, volume and the buy/sell balance in plain words (what it means for getting in and out).
 "## Watch out" — 2–4 bullets: the real risks, including copycat tokens with the same ticker.
 ${tokens.length > 1 ? 'Add "## Side by side" as a small table comparing the two.' : ''}
