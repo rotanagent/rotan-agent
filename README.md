@@ -368,32 +368,72 @@ The repo root has a `package.json` that builds and starts the server in `backend
 ## Project structure
 
 ```
-package.json        deploy entry: builds & starts backend/
-jalankan.bat        Windows one-click start
-backend/            Node.js + Express server
-  src/server.js     app, security headers, rate limits, health check, sitemap
-  src/config.js     providers, key pools & rotation
-  src/routes/
-    agents.js       the seven agents (one pipeline each) + SSE streaming
-    market.js       markets API, scanner, DCA backtest
-    tools.js        direct tool access
-  src/lib/
-    llm.js          AI providers with fallback
-    market.js       Yahoo Finance, news, sentiment
-    indicators.js   SMA, RSI, MACD, Bollinger, ATR, signal score
-    travel.js       geocoding, places, distances
-  src/tools/        web search, Wikipedia, weather, currency, calculator…
-  scripts/          key checker
-frontend/           plain HTML/CSS/JS — no build step
-  index.html        landing page
-  agents.html       the team (agents.js: results, verdict card, quiz, diff, map)
-  investor.html     Rotan Markets
-  about.html        how it works, data sources, live status
-  privacy.html      privacy & terms
-  guide.js          character tours + ambient light
-  agents/           character art
-.github/            banner, intro video, screenshots
+rotan-agent/
+│
+├── package.json                 Deploy entry — builds and starts the server in backend/
+├── jalankan.bat                 Windows one-click start (installs on first run, opens the site)
+├── README.md                    This guide
+├── .gitignore                   Keeps .env, node_modules and local files out of git
+│
+├── backend/                     Node.js + Express server
+│   ├── package.json             Dependencies and scripts (start · dev · cek-key)
+│   ├── .env.example             Every setting and API key, documented — copy to .env
+│   ├── README.md                Backend notes
+│   │
+│   ├── src/
+│   │   ├── server.js            The app: security headers, rate limits, /api/health with a real
+│   │   │                        AI test, robots.txt, sitemap.xml, page serving, 404 page
+│   │   ├── config.js            Reads .env · AI providers in fallback order · key pools with
+│   │   │                        rotation, cool-down and auto-disable
+│   │   │
+│   │   ├── routes/
+│   │   │   ├── agents.js        The seven agents — one pipeline each (gather data → write
+│   │   │   │                    with sources) · Rotan’s routing · language rule · SSE stream
+│   │   │   ├── market.js        Markets API: overview, quotes, search, charts + analysis,
+│   │   │   │                    news, sentiment, scanner, monthly-investing backtest
+│   │   │   └── tools.js         Run any single tool directly
+│   │   │
+│   │   ├── lib/
+│   │   │   ├── llm.js           Talks to Groq / Gemini / OpenRouter · fallback · streaming
+│   │   │   ├── market.js        Yahoo Finance · Google News · Fear & Greed · CoinGecko trending
+│   │   │   ├── indicators.js    SMA, EMA, RSI, MACD, Bollinger, ATR, support/resistance,
+│   │   │   │                    and the Buy / Neutral / Sell signal score
+│   │   │   └── travel.js        Geocoding locked to the right country · places (OpenTripMap
+│   │   │                        or Wikipedia) · distances
+│   │   │
+│   │   └── tools/
+│   │       └── index.js         Web search (Tavily → Jina → DuckDuckGo → Wikipedia) · read a
+│   │                            link · weather · currency · calculator · date/time · market
+│   │
+│   └── scripts/
+│       ├── cek-key.js           Tests every API key in .env (npm run cek-key)
+│       └── gen-portraits.mjs    Generates the character art
+│
+├── frontend/                    Plain HTML, CSS and JavaScript — no build step
+│   ├── index.html               Landing page: hero, the team, features, how it works, FAQ
+│   ├── app.js                   Landing motion (scroll reveals, parallax), live AAPL card,
+│   │                            live team status
+│   ├── agents.html              The team page — pick an agent, give a task
+│   ├── agents.js                Streams the answer · sources · follow-ups · Vera’s verdict card ·
+│   │                            Clara’s quiz & flashcards · Lyra’s before/after · Atlas’s map
+│   ├── agents.css               Styles for the team page and result views
+│   ├── investor.html            Rotan Markets dashboard
+│   ├── investor.js              Watchlist, charts, analysis, scanner, calculators, news
+│   ├── investor.css             Dashboard styles
+│   ├── about.html · about.js    How it works, data sources, open source, live status
+│   ├── privacy.html             Privacy & terms
+│   ├── 404.html                 “Atlas can’t find this page”
+│   ├── guide.js                 Character tours (“click here”) and the ambient light
+│   ├── avatars.js               Character avatars used across the site
+│   ├── styles.css               Shared design: colors, type, layout, motion
+│   ├── logo.png · favicon.png · apple-touch-icon.png · icon-512.png
+│   ├── og.png                   Link-preview image
+│   └── agents/                  Character art — <name>.jpg portraits, <name>-2.jpg second poses
+│
+└── .github/                     Banner, intro video & GIF, README screenshots
 ```
+
+**Where to start reading:** `backend/src/routes/agents.js` (how each agent works) → `backend/src/lib/llm.js` (how the AI is called) → `frontend/agents.js` (how answers appear on the page).
 
 ---
 
