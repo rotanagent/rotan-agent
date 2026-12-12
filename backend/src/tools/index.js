@@ -155,11 +155,18 @@ async function readUrl({ url }) {
   return { url: u.href, content: text.slice(0, 15_000), truncated: text.length > 15_000 };
 }
 
-async function getWeather({ location }) {
-  const geo = await getJSON(
-    `https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=${encodeURIComponent(location)}`,
-  );
-  const place = geo.results?.[0];
+async function getWeather({ location, lat, lon, label }) {
+  // Exact coordinates (e.g. from Atlas, already matched to the right country) beat a name search,
+  // which can land on a same-named town in another country.
+  let place;
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    place = { latitude: lat, longitude: lon, name: label || location || `${lat.toFixed(2)}, ${lon.toFixed(2)}` };
+  } else {
+    const geo = await getJSON(
+      `https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=${encodeURIComponent(location)}`,
+    );
+    place = geo.results?.[0];
+  }
   if (!place) throw new Error(`Location "${location}" not found`);
   const w = await getJSON(
     `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}` +

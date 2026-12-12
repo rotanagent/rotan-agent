@@ -626,11 +626,11 @@ em { color: #ececef; }
 
 /* ==========================================================
    ROTAN REFINED — typography, spacing and seamless sections
-   Display: Instrument Serif (elegant, like a watch face) · Text: Inter
+   Display: Bricolage Grotesque · Text: Plus Jakarta Sans
    ========================================================== */
 :root {
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
   --fg: #f4efe4;     /* warm white */
   --muted: #a8a194;  /* warm grey */
   --line: rgba(226, 228, 236, .12);
@@ -639,7 +639,7 @@ body { font-family: var(--font); font-feature-settings: 'cv11', 'ss01'; letter-s
 
 /* Headings in the serif display face */
 .hero h1, .feature h2, .how h2, .faq h2, .cta h2, .tp-head h1, .panel-head h1 {
-  font-family: var(--display); font-weight: 400; letter-spacing: -.01em; line-height: 1.04;
+  font-family: var(--display); font-weight: 700; letter-spacing: -.01em; line-height: 1.04;
 }
 .hero h1 { font-size: clamp(3.2rem, 9vw, 6.6rem); margin: 26px 0 20px; }
 .feature h2, .how h2, .faq h2 { font-size: clamp(2.5rem, 5.2vw, 3.9rem); margin: 20px 0 18px; }
@@ -666,16 +666,16 @@ body { font-family: var(--font); font-feature-settings: 'cv11', 'ss01'; letter-s
 
 /* Brand & nav */
 .brand { font-weight: 600; letter-spacing: -.01em; gap: 9px; }
-.brand-ai { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 1.18em; color: #ececef; margin-left: 3px; }
+.brand-ai { font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.18em; color: #ececef; margin-left: 3px; }
 .nav-links a { font-size: .88rem; font-weight: 500; }
 .btn { font-weight: 600; letter-spacing: -.005em; }
 
 /* Stats like a watch face */
 .stats { gap: clamp(32px, 8vw, 88px); }
-.stats strong { font-family: var(--display); font-weight: 400; font-size: 3rem; line-height: 1; }
+.stats strong { font-family: var(--display); font-weight: 700; font-size: 3rem; line-height: 1; }
 .stats small { font-family: var(--font); font-size: .9rem; margin-left: 4px; -webkit-text-fill-color: #8e8e96; }
 .stats span { margin-top: 8px; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
-.num { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+.num { font-family: var(--display); font-weight: 700; font-size: 1.5rem; }
 
 /* Icons in soft boxes (landing tool grid + tools picker) */
 .tool .ti, .picker .pi {
@@ -808,7 +808,7 @@ html, body { background: #000; }
 .member:hover .member-art { filter: invert(1); }
 .member:hover small, .member:hover p { color: rgba(0, 0, 0, .65); }
 .member-art { width: 110px; height: 126px; margin-bottom: 12px; }
-.member b { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; }
+.member b { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1; }
 .member small { margin-top: 6px; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
 .member p { margin: 12px 0 0; font-size: .88rem; line-height: 1.55; color: rgba(255, 255, 255, .62); }
 @media (max-width: 1000px) { .team-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -874,7 +874,7 @@ html, body { background: #000; }
   padding: 8px 16px; border-radius: 999px; background: rgba(0, 0, 0, .7); border: 1px solid rgba(255, 255, 255, .3);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap;
 }
-.hm-tag b { font-family: var(--display); font-weight: 400; font-style: italic; font-size: 1.3rem; }
+.hm-tag b { font-family: var(--display); font-weight: 700; font-style: normal; font-size: 1.3rem; }
 .hm-tag span { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
 
 @keyframes hmFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
@@ -921,7 +921,7 @@ html, body { background: #000; }
 }
 .hm-summon:hover { border-color: #fff; transform: translateY(-2px); }
 .hm-summon img { width: 48px; height: 56px; object-fit: cover; border-radius: 10px; }
-.hm-summon b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.35rem; line-height: 1; }
+.hm-summon b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1; }
 .hm-summon small { display: block; margin-top: 3px; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
 .hm-summon.in { animation: hmSlide .55s cubic-bezier(.2, .9, .3, 1.15) both; }
 .hm-summon.out { animation: hmSlideOut .3s ease-in both; }
@@ -1042,7 +1042,7 @@ html, body { background: #000; }
   padding: 4px 10px; border-radius: 999px; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase;
   color: var(--c); background: rgba(0, 0, 0, .75); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
 }
-.mock-char-tag b { font-family: var(--display); font-weight: 400; font-size: 1rem; letter-spacing: 0; text-transform: none; color: #fff; }
+.mock-char-tag b { font-family: var(--display); font-weight: 700; font-size: 1rem; letter-spacing: 0; text-transform: none; color: #fff; }
 .mock-wrap .mock { border-color: color-mix(in srgb, var(--c) 30%, transparent); box-shadow: 0 30px 80px -40px var(--c); }
 @media (max-width: 900px) {
   .feature-inner { align-items: start; }
@@ -1059,7 +1059,7 @@ html, body { background: #000; }
 .team-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: 860px; margin: 40px auto 0; border: 1px solid rgba(255,255,255,.16); border-radius: 18px; overflow: hidden; background: #000; }
 .team-stats > div { padding: 18px 12px; text-align: center; border-left: 1px solid rgba(255,255,255,.12); }
 .team-stats > div:first-child { border-left: 0; }
-.team-stats b { display: block; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1; color: #fff; }
+.team-stats b { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1; color: #fff; }
 .team-stats span { display: block; margin-top: 6px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #fff; opacity: .7; }
 .team-stats + .team-grid { margin-top: 36px; }
 @media (max-width: 620px) { .team-stats { grid-template-columns: repeat(2, 1fr); } .team-stats > div:nth-child(3) { border-left: 0; } .team-stats > div:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.12); } }
@@ -1093,13 +1093,13 @@ html, body { background: #000; }
 .faq-host::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #000 4%, transparent 45%); }
 .faq-bubble { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 54px; padding: 10px 14px; border-radius: 14px; background: #000; border: 1px solid var(--c); font-size: .88rem; line-height: 1.4; }
 .faq-host-name { position: absolute; z-index: 2; left: 16px; bottom: 16px; font-size: .85rem; opacity: .9; }
-.faq-host-name b { color: var(--c); font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 1.3rem; }
+.faq-host-name b { color: var(--c); font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
 @keyframes heroBreath { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.04) } }
 @media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; } .faq-host { position: relative; top: 0; max-width: 320px; margin: 0 auto; aspect-ratio: 1; } }
 
 /* CTA: the whole team lines up */
 .cta { position: relative; overflow: hidden; }
-.cta-word { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-family: 'Instrument Serif', serif; font-size: clamp(7rem, 26vw, 22rem); line-height: 1; letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.14); pointer-events: none; white-space: nowrap; user-select: none; }
+.cta-word { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-family: var(--display); font-size: clamp(7rem, 26vw, 22rem); line-height: 1; letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.14); pointer-events: none; white-space: nowrap; user-select: none; }
 .cta-lineup { position: relative; display: flex; justify-content: center; align-items: flex-end; margin: 0 auto 40px; }
 .cta-lineup img { width: clamp(64px, 10vw, 128px); aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border-radius: 16px; margin: 0 -8px; border: 1px solid var(--c); box-shadow: 0 0 28px color-mix(in srgb, var(--c) 40%, transparent); background: #000; animation: ctaFloat 5s ease-in-out infinite; transition: transform .3s; }
 .cta-lineup img:nth-child(1), .cta-lineup img:nth-child(7) { transform: scale(.82); opacity: .85; }
@@ -1229,7 +1229,7 @@ html, body { background: #000; }
 .tour-who { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .tour-who img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); }
 .tour-who span { display: flex; flex-direction: column; line-height: 1.1; }
-.tour-who b { font-family: var(--display); font-weight: 400; font-size: 1.35rem; color: var(--c); }
+.tour-who b { font-family: var(--display); font-weight: 700; font-size: 1.35rem; color: var(--c); }
 .tour-who small { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
 .tour-x { margin-left: auto; font: inherit; font-size: .8rem; color: #fff; background: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .tour-x:hover { background: #fff; color: #000; }
@@ -1269,10 +1269,10 @@ body { background: transparent; }
 /* ===== Simple pages: privacy & 404 ===== */
 .doc-page .nav { position: sticky; }
 .doc { max-width: 760px; margin: 0 auto; padding: 130px 20px 60px; }
-.doc h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; margin: 18px 0 14px; }
+.doc h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; margin: 18px 0 14px; }
 .doc h1 em { font-style: italic; }
 .doc-lead { font-size: 1.1rem; opacity: .85; margin: 0 0 28px; }
-.doc h2 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; margin: 36px 0 10px; }
+.doc h2 { font-family: var(--display); font-weight: 700; font-size: 1.7rem; margin: 36px 0 10px; }
 .doc p, .doc li { line-height: 1.7; color: #fff; opacity: .88; }
 .doc ul { padding-left: 20px; display: grid; gap: 6px; }
 .doc b { opacity: 1; }
@@ -1283,7 +1283,7 @@ body { background: transparent; }
 .lost img { width: 220px; height: 260px; object-fit: cover; object-position: top; margin-bottom: 18px;
   -webkit-mask-image: radial-gradient(ellipse 60% 62% at 50% 45%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 60% 62% at 50% 45%, #000 55%, transparent 100%);
   filter: drop-shadow(0 0 24px color-mix(in srgb, var(--c) 50%, transparent)); animation: hmFloat 6s ease-in-out infinite; }
-.lost h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 16px 0 10px; }
+.lost h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 16px 0 10px; }
 .lost h1 em { font-style: italic; color: var(--c); }
 .lost-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
 .sv-ex { position: absolute; top: 8px; right: 8px; margin: 0; font-size: .58rem; padding: 2px 7px; }
@@ -1302,3 +1302,27 @@ body { background: transparent; }
 .footer-brand .socials { display: flex; margin: 14px 0 4px; }
 .doc-footer .socials { margin-left: auto; }
 .doc-footer .socials .social { width: 32px; height: 32px; }
+
+/* ===== TYPE (Bricolage Grotesque display + Plus Jakarta Sans text) =====
+   Bricolage has no italics: accent words get the logo gradient instead of a slant. */
+body { font-feature-settings: normal; letter-spacing: 0; word-spacing: .05em; }
+.hero h1, .feature h2, .how h2, .faq h2, .cta h2, .tp-head h1, .panel-head h1,
+.ag-head h1, .doc h1, .lost h1 { font-weight: 700; letter-spacing: -.022em; word-spacing: .06em; line-height: 1.02; font-variation-settings: 'opsz' 96; }
+.hero h1 { font-size: clamp(2.9rem, 8vw, 5.8rem); }
+.feature h2, .how h2, .faq h2 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.cta h2 { font-size: clamp(2.3rem, 5.4vw, 4rem); }
+.hero h1 em, .feature h2 em, .how h2 em, .faq h2 em, .cta h2 em, .ag-head h1 em, .doc h1 em, .lost h1 em, .tp-head h1 em, .panel-head h1 em,
+.grad {
+  font-style: normal; padding-right: 0;
+  background: linear-gradient(90deg, #e879f9 0%, #a78bfa 45%, #22d3ee 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: none;
+}
+/* split headings: each word is its own box, so paint the gradient on the inner spans */
+.hero h1 em .w > span, .feature h2 em .w > span, .how h2 em .w > span, .faq h2 em .w > span, .cta h2 em .w > span,
+.words em .w > span, em .w > span, .grad .w > span {
+  background: linear-gradient(90deg, #e879f9 0%, #a78bfa 45%, #22d3ee 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.brand-ai { font-style: normal; font-weight: 600; font-size: 1em; letter-spacing: -.02em; color: #fff; }
+.member b, .agent-card b, .who h2, .hm-summon b, .tour-who b, .mock-char-tag b, .faq-host-name b, .team-stats b, .stats strong, .num { letter-spacing: -.025em; }
+.out h3, .doc h2, .cq-head h3 { font-weight: 650; letter-spacing: -.02em; }
+.cta-word { font-weight: 800; letter-spacing: -.04em; }

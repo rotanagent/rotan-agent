@@ -276,7 +276,7 @@ body.inv[data-tab]               { --a1: #7c3aed; --a2: #a855f7; --a3: #6d28d9; 
 body.inv[data-tab] { --a1: #a1a1aa; --a2: #ececef; --a3: #52525b; --accent: #ececef; }
 .tabs button[aria-selected="true"] { color: #0a0a0b; background: linear-gradient(180deg, #ffffff, #c4c4ca); }
 /* Refined type */
-.panel-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 4.5vw, 3.1rem); letter-spacing: -.01em; }
+.panel-head h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 4.5vw, 3.1rem); letter-spacing: -.01em; }
 .card-head h2 { font-weight: 600; letter-spacing: -.01em; }
 .tabs button { font-weight: 500; }
 /* True black */

@@ -25,6 +25,18 @@ const DATA_BLOCK = (shape) => [
   '```',
   'The page hides this block, so never mention it.',
 ].join('\n');
+// Clear-cut language detection for English vs Indonesian, so place names or words like "rupiah"
+// don't pull the reply into the wrong language. Other languages are left to the model (SAME_LANG).
+const ID_WORDS = new Set("yang dan di ke dari ini itu saya aku kamu mau ingin hari dong gimana bagaimana apa apakah untuk dengan tidak nggak gak ga juta ribu bisa tolong buat suka sama ada atau jadi kalau kok sih nya kah benar betul berapa kenapa mengapa jelaskan cari tolong buatkan".split(" "));
+const EN_WORDS = new Set("the and i to in for with is are what how my me you love like days day please can of a an it this that be do does want trip about why which who explain find make".split(" "));
+function userLanguage(text) {
+  const w = String(text).toLowerCase().match(/[a-z]+/g) || [];
+  let id = 0, en = 0;
+  for (const x of w) { if (ID_WORDS.has(x)) id++; else if (EN_WORDS.has(x)) en++; }
+  if (en >= 2 && en >= id * 2) return "English";
+  if (id >= 2 && id >= en * 2) return "Indonesian (Bahasa Indonesia)";
+  return null;
+}
 const isUrl = (s) => /^https?:\/\/\S+$/i.test(s.trim());
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 const clip = (s, n) => String(s || '').replace(/\s+\n/g, '\n').slice(0, n);
@@ -351,7 +363,7 @@ AGENTS.atlas = {
     if (!places.length) throw new HttpError(422, `Atlas couldn’t find places to visit around ${points[0].name}. Try a bigger city nearby.`);
 
     step('Checking the weather forecast');
-    const w = await runTool('get_weather', { location: points[0].name }).catch(() => null);
+    const w = await runTool('get_weather', { lat: points[0].lat, lon: points[0].lon, label: [points[0].name, points[0].region, points[0].country].filter(Boolean).join(', ') }).catch(() => null);
 
     let budgetLine = 'Budget: not given — suggest a sensible mid-range budget.';
     if (plan.budget) {
@@ -469,7 +481,11 @@ router.post('/:id', async (req, res) => {
     step('Writing the answer');
     const temperature = req.params.id === 'lyra' && optKey.startsWith('to-') ? 0.2 : 0.4;
     const reasoning = job.reasoning || agent.reasoning || 'medium';
-    for await (const ev of chatStream({ messages: [{ role: 'system', content: job.system }, { role: 'user', content: userContent }], temperature, reasoning, signal: ac.signal })) {
+    const lang = req.params.id === 'lyra' && optKey.startsWith('to-') ? null : userLanguage(text);
+    const system = lang ? `${job.system}
+
+The user wrote in ${lang}. Write the whole reply (headings and labels too) in ${lang}.` : job.system;
+    for await (const ev of chatStream({ messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }], temperature, reasoning, signal: ac.signal })) {
       if (ev.type === 'delta') send('token', { content: ev.content });
     }
     send('done', {});

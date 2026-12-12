@@ -8,8 +8,8 @@
 
 .ag-main { max-width: 1080px; margin: 0 auto; padding: 108px 16px 56px; }
 .ag-head { text-align: center; margin-bottom: 28px; }
-.ag-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.8rem, 7vw, 4.6rem); line-height: 1.02; margin: 16px 0 10px; }
-.ag-head h1 em { font-style: italic; color: #fff; }
+.ag-head h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.8rem, 7vw, 4.6rem); line-height: 1.02; margin: 16px 0 10px; }
+.ag-head h1 em { font-style: normal; background: linear-gradient(90deg, #e879f9 0%, #a78bfa 45%, #22d3ee 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ag-head p { margin: 0; font-size: 1.05rem; }
 
 /* ---------- Avatars (inline SVG line art) ---------- */
@@ -27,7 +27,7 @@
 }
 .agent-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.5); }
 .agent-card .mini { width: 72px; height: 80px; overflow: hidden; border-radius: 14px; }
-.agent-card b { font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1; }
+.agent-card b { font-family: var(--display); font-weight: 700; font-size: 1.45rem; line-height: 1; }
 .agent-card small { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.62); }
 .agent-card[aria-selected="true"] { background: #fff; color: #000; border-color: #fff; }
 .agent-card[aria-selected="true"] small { color: rgba(0,0,0,.6); }
@@ -56,7 +56,7 @@ body[data-busy="true"] .speedlines { opacity: 1; animation: speed 1.2s steps(6) 
 body[data-busy="true"] .portrait-art { animation-duration: 1.4s; }
 
 .who { margin-top: 10px; }
-.who h2 { font-family: var(--display); font-weight: 400; font-size: 2.4rem; line-height: 1; margin: 0; }
+.who h2 { font-family: var(--display); font-weight: 700; font-size: 2.4rem; line-height: 1; margin: 0; }
 .role { display: inline-block; margin-top: 6px; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.62); }
 
 /* Manga speech bubble */
@@ -122,7 +122,7 @@ body[data-busy="true"] .portrait-art { animation-duration: 1.4s; }
 .out { line-height: 1.75; overflow-wrap: anywhere; font-size: 1.01rem; }
 .out > :first-child { margin-top: 0; }
 .out p { margin: 8px 0; }
-.out h3 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; margin: 18px 0 4px; color: #fff; }
+.out h3 { font-family: var(--display); font-weight: 700; font-size: 1.45rem; margin: 18px 0 4px; color: #fff; }
 .out ul, .out ol { margin: 8px 0; padding-left: 22px; }
 .out li { margin: 3px 0; }
 .out li::marker { color: #fff; }
@@ -318,7 +318,7 @@ body.agents-page { transition: --c .4s; }
 /* ---- Clara: quiz + flashcards ---- */
 .cq { margin-top: 26px; padding: 20px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: #000; }
 .cq-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
-.cq-head h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.6rem; color: var(--c); }
+.cq-head h3 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--c); }
 .cq-head small { opacity: .6; font-size: .8rem; }
 .cq-score { font-family: var(--mono); font-size: 1rem; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); }
 .cq-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; margin-bottom: 18px; }
