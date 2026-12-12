@@ -1,0 +1,10 @@
+{
+  "name": "rotan-agent-deploy",
+  "private": true,
+  "description": "Deploy entry: installs and starts the server in backend/",
+  "scripts": {
+    "build": "npm --prefix backend ci --omit=dev",
+    "start": "npm --prefix backend start"
+  },
+  "engines": { "node": ">=20" }
+}
