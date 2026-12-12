@@ -69,6 +69,15 @@ const AGENTS = {
     options: [['simple', 'Super simple'], ['normal', 'Normal'], ['deep', 'In depth'], ['quiz', 'Quiz me']],
     done: 'There you go! Try the quick check at the end.',
   },
+  nova: {
+    name: 'Nova', role: 'Anime Guide', label: 'Picks',
+    task: 'Finds your next anime or manga — real scores, trailers and where to watch legally.',
+    greet: "Nova here! Tell me what you loved — or what you're in the mood for — and I'll find your next favorite.",
+    placeholder: 'e.g. “I loved Frieren, what next?”, “best romance anime”, or “is One Piece worth it?”',
+    example: 'I loved Frieren, what should I watch next?',
+    options: [['recommend', 'Recommend'], ['season', 'Airing now'], ['top', 'Top rated'], ['manga', 'Manga']],
+    done: 'Here are your picks — tap a poster for the trailer or where to watch.',
+  },
 };
 
 const el = {
@@ -210,6 +219,7 @@ async function run(followUp = '') {
   lastSources = [];
   el.charts.innerHTML = '';
   el.map.hidden = true;
+  const ag = document.getElementById('animeGrid'); if (ag) { ag.innerHTML = ''; ag.hidden = true; }
   if (!followUp) saveHistory(id, text);
   el.asked.textContent = previous ? `Follow-up: ${text}` : '';
   el.asked.hidden = !previous;
@@ -262,6 +272,7 @@ async function run(followUp = '') {
         else if (event === 'sources') { lastSources = d.sources || []; sources = d.sources || []; offset = d.citeOffset || 0; renderSources(sources); }
         else if (event === 'charts') { drawCharts(d.symbols || []); }
         else if (event === 'places') { drawMap(d.places || []); }
+        else if (event === 'anime') { drawAnime(d.items || []); }
         else if (event === 'token') { resultText += d.content; if (!frame) frame = requestAnimationFrame(() => paint(true)); }
         else if (event === 'error') throw new Error(d.message || 'Something went wrong.');
       }
@@ -480,6 +491,11 @@ const GUIDE = {
     input: '<b>Type what confuses you here</b>, or paste a hard paragraph.',
     opts: '<b>Choose the level:</b> Super simple, Normal or In depth. Pick <b>Quiz me</b> to test yourself.',
   },
+  nova: {
+    hi: 'Hey, I’m <b>Nova</b>, your anime guide. Two clicks and you’ll have something great to watch.',
+    input: '<b>Type a show you loved</b>, a mood or a genre — or ask “is it worth it?” about any title.',
+    opts: '<b>Pick a mode:</b> Recommend, what’s <b>Airing now</b>, <b>Top rated</b>, or <b>Manga</b>.',
+  },
   atlas: {
     hi: 'Atlas here! I plan whole trips. Let me show you.',
     input: '<b>Tell me the trip here:</b> where, how many days, your budget and what you love.',
@@ -511,6 +527,8 @@ function resultTour(id) {
   ];
   if (!el.map.hidden) steps.push({ target: '#tripMap', text: '<b>Tap a pin</b> on the map to see the place and open it in Google Maps.' });
   if (el.charts.children.length) steps.push({ target: '#charts', text: 'These are the <b>live charts</b> I read for you.' });
+  const ag = document.getElementById('animeGrid');
+  if (ag && !ag.hidden) steps.push({ target: '#animeGrid', text: 'Real titles from AniList. <b>Tap ▶ Trailer</b> to watch it, or a platform to see where it’s streaming.' });
   steps.push({ target: '.result-actions', round: 999, text: '<b>Copy</b> the answer, <b>download</b> it, or <b>share</b> a link with a friend.' });
   if (!el.follow.hidden) steps.push({ target: '#followForm', text: 'Want more? <b>Ask a follow-up here</b> — I remember what we just talked about.', doneLabel: 'Nice' });
   RotanGuide.start(steps, { host: id, key: 'rotan.tour.result' });
@@ -684,3 +702,25 @@ el.out.addEventListener('click', async (e) => {
   if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); const t = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = t; }, 1300); } catch { /* blocked */ }
 });
+
+/* ---------------- Anime picks (Nova) — real AniList data ---------------- */
+function drawAnime(items) {
+  const box = document.getElementById('animeGrid'); if (!box || !items.length) return;
+  const rel = (at) => { const d = Math.round((at * 1000 - Date.now()) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`; };
+  box.innerHTML = items.map((c, i) => {
+    const len = c.episodes ? `${c.episodes} eps` : c.chapters ? `${c.chapters} ch` : c.status === 'RELEASING' ? 'Ongoing' : '';
+    const meta = [c.format && c.format.replace('_', ' '), c.year, len].filter(Boolean).join(' · ');
+    const watch = (c.streaming || []).slice(0, 3).map((w) => `<a class="an-w" href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.site)}</a>`).join('');
+    return `<article class="an-card" style="--ac:${esc(c.color || '#6366f1')}">
+      <a class="an-poster" href="${esc(c.url)}" target="_blank" rel="noopener" aria-label="${esc(c.title)} on AniList">
+        <img src="${esc(c.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="an-n">${i + 1}</span>
+        ${c.score ? `<span class="an-score"><b>${c.score}</b>/100</span>` : ''}
+        ${c.next ? `<span class="an-next">Ep ${c.next.episode} ${rel(c.next.at)}</span>` : ''}
+      </a>
+      <div class="an-body"><b class="an-title">${esc(c.title)}</b><span class="an-meta">${esc(meta)}</span>
+        <span class="an-genres">${(c.genres || []).map((g) => `<i>${esc(g)}</i>`).join('')}</span>
+        <div class="an-actions">${c.trailer ? `<a class="an-trailer" href="${esc(c.trailer)}" target="_blank" rel="noopener">▶ Trailer</a>` : ''}${watch}</div>
+      </div></article>`;
+  }).join('');
+  box.hidden = false;
+}

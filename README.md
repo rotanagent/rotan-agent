@@ -5,8 +5,8 @@
 <h1 align="center">Rotan Agent</h1>
 
 <p align="center">
-  <b>Your AI team.</b> Captain Rotan and six specialists who research the web, fact-check viral messages,
-  read the markets, write for you, explain anything and plan your trips — each with their own job.<br/>
+  <b>Your AI team.</b> Captain Rotan and seven specialists who research the web, fact-check viral messages,
+  read the markets, write for you, explain anything, plan your trips and find your next anime — each with their own job.<br/>
   Free · no sign-up · live data with real sources.<br/><br/>
   <b>👉 Try it live: <a href="https://rotanagent.xyz">rotanagent.xyz</a></b>
 </p>
@@ -28,7 +28,7 @@
 2. [What is Rotan Agent?](#what-is-rotan-agent)
 3. [Meet the team](#meet-the-team)
 4. [The agents in action](#the-agents-in-action)
-   — [Rotan](#rotan--captain) · [Sage](#sage--researcher) · [Vera](#vera--fact-checker) · [Sterling](#sterling--market-analyst) · [Lyra](#lyra--writer) · [Clara](#clara--tutor) · [Atlas](#atlas--travel-planner)
+   — [Rotan](#rotan--captain) · [Sage](#sage--researcher) · [Vera](#vera--fact-checker) · [Sterling](#sterling--market-analyst) · [Lyra](#lyra--writer) · [Clara](#clara--tutor) · [Atlas](#atlas--travel-planner) · [Nova](#nova--anime-guide)
 5. [Rotan Markets](#rotan-markets)
 6. [How it works](#how-it-works)
 7. [Real data, not made up](#real-data-not-made-up)
@@ -57,7 +57,7 @@
 ## What is Rotan Agent?
 
 Most AI apps give you **one chatbot** that tries to do everything. Rotan Agent gives you **a team**:
-seven agents, each built for **one job**, each with its own way of gathering real data before it answers.
+eight agents, each built for **one job**, each with its own way of gathering real data before it answers.
 
 - **Pick a specialist** — or hand any task to **Rotan**, the captain, and he sends it to the right teammate.
 - **Watch them work.** Every step is shown live: what they search, which pages they read, when they start writing.
@@ -76,6 +76,7 @@ seven agents, each built for **one job**, each with its own way of gathering rea
 | <img src="frontend/agents/lyra.jpg" width="90" /> | **Lyra** | Writer | Any text | Polished, formal or shorter text, ready-to-send replies, captions, translations |
 | <img src="frontend/agents/clara.jpg" width="90" /> | **Clara** | Tutor | Something confusing | A plain-words explanation with an analogy, an example, a quiz and flashcards |
 | <img src="frontend/agents/atlas.jpg" width="90" /> | **Atlas** | Travel planner | Where, how long, budget, interests | A day-by-day plan with real places on a map, the weather forecast and an estimated budget in local money |
+| <img src="frontend/agents/nova.jpg" width="90" /> | **Nova** | Anime guide | A show you loved, a mood or a genre | Real titles with scores, episodes, trailers and where to watch legally — anime or manga |
 
 ---
 
@@ -167,6 +168,19 @@ of daily prices**, computes the indicators, compares it with the market and read
 - **Budget table** in the local currency (today’s exchange rate) — clearly marked as estimates.
 - Pace: **Balanced** · **Relaxed** · **Packed**.
 
+### Nova — Anime Guide
+
+<img src=".github/screens/agent-nova.jpg" alt="Nova recommending real anime after Frieren, with scores, trailers and streaming links" width="100%" />
+
+**Finds your next favorite.** Tell Nova a show you loved, the mood you’re in or a genre — or ask whether a title is worth it.
+Every pick is a **real title from AniList**, shown as a poster card.
+
+- **Scores, episodes, year and genres** straight from AniList — never made up.
+- **▶ Trailer** button (official YouTube trailer) and **where to watch legally** — Crunchyroll, Netflix, Hulu, Prime Video and more.
+- **Next episode countdown** for shows that are airing.
+- Modes: **Recommend** (“like Frieren”) · **Airing now** (this season) · **Top rated** (first seasons only, no sequels) · **Manga**.
+- Adult titles are always filtered out.
+
 ---
 
 ## Rotan Markets
@@ -201,7 +215,7 @@ flowchart LR
 
 1. **You give a task** — to a specialist or to Rotan.
 2. **The agent gathers real data first.** Each agent has its own fixed pipeline: Sage and Vera search and read pages,
-   Sterling loads prices and news, Atlas finds places and the forecast, Clara looks the topic up.
+   Sterling loads prices and news, Atlas finds places and the forecast, Clara looks the topic up, Nova queries AniList.
 3. **An AI model writes the answer from that data** and cites it. The answer is **streamed** to the page,
    together with every step, the sources, charts or map pins.
 4. **Ask a follow-up** — the agent remembers the last question and answer.
@@ -223,6 +237,7 @@ The page receives a stream of events: `step` → `assigned` → `sources` / `cha
 | Places for trips | OpenTripMap (or Wikipedia geosearch without a key) · maps © OpenStreetMap |
 | Weather & geocoding | Open-Meteo |
 | Exchange rates | open.er-api.com |
+| Anime & manga | AniList (scores, episodes, trailers, official streaming links) |
 
 Anything illustrative on the landing page is labelled **Example**. The full list with live status is on
 [rotanagent.xyz/about.html](https://rotanagent.xyz/about.html).
@@ -286,7 +301,7 @@ All endpoints are public and read-only (no keys are ever returned).
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/agents` | List agents and their modes |
-| `POST` | `/api/agents/:id` | Run an agent — `id` is `ronan`, `sage`, `vera`, `sterling`, `lyra`, `clara` or `atlas`. Returns an SSE stream |
+| `POST` | `/api/agents/:id` | Run an agent — `id` is `ronan`, `sage`, `vera`, `sterling`, `lyra`, `clara`, `atlas` or `nova`. Returns an SSE stream |
 | `GET` | `/api/health` | Server status, providers, and the last **real** AI test |
 
 ```bash
@@ -387,7 +402,7 @@ rotan-agent/
 │   │   │                        rotation, cool-down and auto-disable
 │   │   │
 │   │   ├── routes/
-│   │   │   ├── agents.js        The seven agents — one pipeline each (gather data → write
+│   │   │   ├── agents.js        The eight agents — one pipeline each (gather data → write
 │   │   │   │                    with sources) · Rotan’s routing · language rule · SSE stream
 │   │   │   ├── market.js        Markets API: overview, quotes, search, charts + analysis,
 │   │   │   │                    news, sentiment, scanner, monthly-investing backtest
@@ -398,6 +413,7 @@ rotan-agent/
 │   │   │   ├── market.js        Yahoo Finance · Google News · Fear & Greed · CoinGecko trending
 │   │   │   ├── indicators.js    SMA, EMA, RSI, MACD, Bollinger, ATR, support/resistance,
 │   │   │   │                    and the Buy / Neutral / Sell signal score
+│   │   │   ├── anime.js         AniList: similar titles, this season, trending, top rated
 │   │   │   └── travel.js        Geocoding locked to the right country · places (OpenTripMap
 │   │   │                        or Wikipedia) · distances
 │   │   │
@@ -490,6 +506,7 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 | **Dec 8, 2026** | First version: seven agents, markets dashboard, code published on GitHub |
 | **Dec 9, 2026** | Custom result views — Vera’s verdict card, Clara’s quiz & flashcards, Lyra’s before/after · new logo · social links |
 | **Dec 12, 2026** | Live at **rotanagent.xyz** · intro video · real AI health check · Atlas weather & language fixes · new typography · About page |
+| **Dec 13, 2026** | New agent **Nova, the anime guide** — real AniList titles with trailers and legal streaming links · full README guide |
 
 ## Links
 
@@ -501,4 +518,4 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 ## Disclaimer
 
 Agents can make mistakes — double-check anything important. Market data may be delayed and nothing here is financial advice.
-Trip budgets are estimates. Rotan, Sage, Vera, Sterling, Lyra, Clara and Atlas are Rotan Agent’s own original characters.
+Trip budgets are estimates. Rotan, Sage, Vera, Sterling, Lyra, Clara, Atlas and Nova are Rotan Agent’s own original characters.

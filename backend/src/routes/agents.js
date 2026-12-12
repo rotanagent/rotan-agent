@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { chatStream, chatOnce, HttpError } from '../lib/llm.js';
 import { runTool } from '../tools/index.js';
 import { resolveSymbol, getChart, news, search } from '../lib/market.js';
+import * as anime from '../lib/anime.js';
 import { analyze } from '../lib/indicators.js';
 import { geocode, placesAround, mapLink } from '../lib/travel.js';
 
@@ -402,6 +403,78 @@ ${placeLines}`,
   },
 };
 
+/* Nova — Anime guide: real titles from AniList (scores, episodes, trailers, where to watch legally) */
+AGENTS.nova = {
+  options: {
+    recommend: 'recommend',
+    season: 'season',
+    top: 'top',
+    manga: 'manga',
+  },
+  defaultOption: 'recommend',
+  reasoning: 'low',
+  async prepare(text, opt, step) {
+    step('Reading what you like');
+    const plan = await thinkJSON(
+      `You help an anime guide pick what data to fetch. Today is ${today()}. Return JSON {"mode": "similar" | "lookup" | "season" | "trending" | "top", "type": "ANIME" | "MANGA", "title": "<one exact title the user mentions, in its common English or romaji name, or empty>", "genres": [<0-2 of: ${anime.GENRES.join(", ")}>]}.
+similar = "like X", "if I liked X", "similar to X"; lookup = asking about one specific title (is it good, how many episodes, where to watch); season = airing now / this season / new anime; trending = popular right now; top = best / greatest / must-watch / a genre ask.
+The user picked the "${opt}" button${opt === 'manga' ? ' (so type is MANGA unless they clearly ask for anime)' : opt === 'season' ? ' (prefer mode season)' : opt === 'top' ? ' (prefer mode top)' : ''}.`,
+      text, 300,
+    ) || {};
+    const type = plan.type === 'MANGA' || opt === 'manga' ? 'MANGA' : 'ANIME';
+    const genres = (plan.genres || []).filter((g) => anime.GENRES.includes(g)).slice(0, 2);
+    let mode = ['similar', 'lookup', 'season', 'trending', 'top'].includes(plan.mode) ? plan.mode : (opt === 'season' ? 'season' : 'top');
+    if ((mode === 'similar' || mode === 'lookup') && !plan.title) mode = 'top';
+    if (mode === 'season' && type === 'MANGA') mode = 'trending';
+    const what = type === 'MANGA' ? 'manga' : 'anime';
+
+    let items = [], base = null, context = '';
+    try {
+      if (mode === 'similar') {
+        step(`Finding ${what} like “${plan.title}”`);
+        ({ base, items } = await anime.similarTo(plan.title, type, 8));
+        if (!base) throw new HttpError(422, `Nova couldn’t find “${plan.title}” on AniList. Check the spelling?`);
+        context = `The user liked: ${base.title} (score ${base.score ?? 'n/a'}/100). These are AniList community recommendations for fans of it:`;
+      } else if (mode === 'lookup') {
+        step(`Looking up “${plan.title}”`);
+        items = await anime.search(plan.title, type, 3);
+        if (!items.length) throw new HttpError(422, `Nova couldn’t find “${plan.title}” on AniList. Check the spelling?`);
+        context = `The user asks about one title. The first entry is the best match; the others are related search results:`;
+      } else if (mode === 'season') {
+        const r = await anime.thisSeason(10, genres);
+        step(`Checking what’s airing — ${r.season.toLowerCase()} ${r.year}`);
+        items = r.items;
+        context = `Anime airing this season (${r.season} ${r.year}), most popular first:`;
+      } else if (mode === 'trending') {
+        step(`Checking what’s trending`);
+        items = await anime.trending(type, 10);
+        context = `${what} trending on AniList right now:`;
+      } else {
+        step(`Finding the best-rated ${genres.length ? genres.join(' & ').toLowerCase() + ' ' : ''}${what}`);
+        items = await anime.topRated(type, genres, 10);
+        context = `Highest-rated ${what}${genres.length ? ` in ${genres.join(' + ')}` : ''} on AniList (first entries only, no sequels):`;
+      }
+    } catch (e) {
+      if (e instanceof HttpError) throw e;
+      throw new HttpError(502, 'The anime database didn’t answer. Please try again in a moment.');
+    }
+    if (!items.length) throw new HttpError(422, 'Nova couldn’t find anything for that. Try a title or a genre.');
+    items = items.slice(0, 8);
+    step(`Picking from ${items.length} real titles`);
+    const line = (c, i) => `[${i + 1}] ${c.title}${c.romaji && c.romaji !== c.title ? ` (${c.romaji})` : ''} — ${c.format || ''} · ${c.year || '?'} · score ${c.score ?? 'n/a'}/100 · ${type === 'MANGA' ? `${c.chapters ?? 'ongoing'} chapters` : `${c.episodes ?? (c.status === 'RELEASING' ? 'still airing,' : '?')} episodes`} · ${c.status} · genres: ${c.genres.join(', ')}${c.studio ? ` · studio ${c.studio}` : ''}${c.streaming.length ? ` · watch on: ${c.streaming.map((s) => s.site).join(', ')}` : ''}${c.next ? ` · episode ${c.next.episode} airs ${new Date(c.next.at * 1000).toUTCString().slice(0, 16)}` : ''}\n   About: ${c.about}`;
+    return {
+      system: `You are Nova, an upbeat, honest anime guide with great taste. Today is ${today()}.
+Use ONLY the numbered titles below (real AniList data). Never invent titles, scores, episode counts or streaming sites.
+Start with one short line that answers the ask. Then pick the best 4–6 titles for this user (fewer if they asked about one title). For each: a heading "### [n] Title", then 2–3 sentences on what it is and why it fits them — no spoilers — and one line with the facts (score/100, episodes or chapters, year, where to watch if listed).
+${mode === 'lookup' ? 'Answer their question about the title directly first (is it worth it, how long, where to watch, what it is like).' : ''}
+End with "## Where to start" — one sentence naming your single top pick and why. Scores are AniList averages out of 100. ${SAME_LANG}`,
+      user: `Request: ${text}\n\n${context}\n${items.map(line).join('\n')}`,
+      sources: items.map((c) => ({ title: `AniList: ${c.title}`, url: c.url })),
+      anime: items.map(({ about, popularity, ...c }) => c),
+    };
+  },
+};
+
 /* Rotan — Captain: reads any task and hands it to the right teammate */
 const TEAM = {
   sage: 'Sage (Researcher): research questions, comparisons, "what is the latest on…", or a link/URL to summarize',
@@ -410,6 +483,7 @@ const TEAM = {
   lyra: 'Lyra (Writer): rewriting, polishing, shortening, making text formal, drafting replies, social captions, translating text',
   clara: 'Clara (Tutor): explaining a concept, word or topic in simple terms, or quizzing the user on it',
   atlas: 'Atlas (Travel Planner): planning a trip or holiday, a day-by-day itinerary, things to do in a place, a travel budget',
+  nova: 'Nova (Anime Guide): anime or manga — what to watch or read next, shows like X, what is airing this season, is a show worth it, where to watch it',
 };
 AGENTS.ronan = {
   options: { default: '' },
@@ -475,6 +549,7 @@ router.post('/:id', async (req, res) => {
     if (job.sources?.length) send('sources', { sources: job.sources, citeOffset: job.citeOffset || 0 });
     if (job.charts?.length) send('charts', { symbols: job.charts });
     if (job.places?.length) send('places', { places: job.places });
+    if (job.anime?.length) send('anime', { items: job.anime });
     const userContent = previous
       ? `Conversation so far:\nUser: ${previous.question}\nYou answered: ${previous.answer}\n\nThe user's follow-up: ${text}\n(As a standalone task: ${task})\n\n${job.user}`
       : job.user;

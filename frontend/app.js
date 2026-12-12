@@ -165,6 +165,7 @@ window.RotanAvatars?.mount();
       { text: 'Messy text? Lyra makes it shine.', id: 'lyra', name: 'Lyra', role: 'Writer' },
       { text: 'Confused by something? Clara explains it simply.', id: 'clara', name: 'Clara', role: 'Tutor' },
       { text: 'Planning a trip? Atlas maps it out, day by day.', id: 'atlas', name: 'Atlas', role: 'Travel Planner' },
+      { text: 'Out of anime to watch? Nova finds your next favorite.', id: 'nova', name: 'Nova', role: 'Anime Guide' },
       { text: 'Not sure who to pick? Give the task to me — I’ll assign it.' },
     ];
     // Preload teammates' portraits so they pop in instantly
@@ -366,7 +367,7 @@ window.RotanAvatars?.mount();
     const providers = new Set((h.providers || []).filter((p) => p.keys?.active > 0).map((p) => String(p.name).split('-')[0])).size;
     const mins = h.agentsCheck?.checkedAt ? Math.max(0, Math.round((Date.now() - Date.parse(h.agentsCheck.checkedAt)) / 60000)) : null;
     label.textContent = ok
-      ? `All 7 agents online · ${providers} AI provider${providers === 1 ? '' : 's'} ready · checked ${mins ? `${mins} min ago` : 'just now'}`
+      ? `All 8 agents online · ${providers} AI provider${providers === 1 ? '' : 's'} ready · checked ${mins ? `${mins} min ago` : 'just now'}`
       : 'Agents are resting — try again soon';
   } catch {
     el.dataset.state = 'off';
