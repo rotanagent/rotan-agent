@@ -7,7 +7,8 @@
 <p align="center">
   <b>Your anime AI team.</b> Captain Rotan and six specialists who research the web, fact-check viral messages,
   read the markets, write for you, explain anything and plan your trips — each with their own job.<br/>
-  Free · no sign-up · live data with real sources.
+  Free · no sign-up · live data with real sources.<br/><br/>
+  <b>👉 Try it live: <a href="https://rotanagent.xyz">rotanagent.xyz</a></b>
 </p>
 
 <p align="center">
