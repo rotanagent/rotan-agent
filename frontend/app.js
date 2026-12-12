@@ -359,11 +359,15 @@ window.RotanAvatars?.mount();
   const label = el.querySelector('span');
   try {
     const h = await (await fetch('/api/health')).json();
-    const ok = h.status === 'ok' && h.features?.agents;
+    // "online" only when the server's last real AI test (max 10 min old) got an answer
+    const ok = h.status === 'ok' && h.agentsCheck?.ok === true;
     el.dataset.state = ok ? 'on' : 'off';
-    // count distinct AI companies (groq and groq-fast share one Groq account)
-    const providers = new Set((h.providers || []).map((p) => String(p.name).split('-')[0])).size;
-    label.textContent = ok ? `All 7 agents online · ${providers} AI provider${providers === 1 ? '' : 's'} ready` : 'Agents are resting — try again soon';
+    // count distinct AI companies that still have a usable key (groq and groq-fast share one Groq account)
+    const providers = new Set((h.providers || []).filter((p) => p.keys?.active > 0).map((p) => String(p.name).split('-')[0])).size;
+    const mins = h.agentsCheck?.checkedAt ? Math.max(0, Math.round((Date.now() - Date.parse(h.agentsCheck.checkedAt)) / 60000)) : null;
+    label.textContent = ok
+      ? `All 7 agents online · ${providers} AI provider${providers === 1 ? '' : 's'} ready · checked ${mins ? `${mins} min ago` : 'just now'}`
+      : 'Agents are resting — try again soon';
   } catch {
     el.dataset.state = 'off';
     label.textContent = 'Can’t reach the team right now';

@@ -53,7 +53,7 @@ const AGENTS = {
   },
   atlas: {
     name: 'Atlas', role: 'Travel Planner', label: 'Trip plan',
-    task: 'Plans trips with real places on a map, the weather forecast and a budget in local money.',
+    task: 'Plans trips with real places on a map, the weather forecast and an estimated budget in local money.',
     greet: "Atlas here! Tell me where you want to go, for how long and your budget — I'll map out the whole trip.",
     placeholder: 'e.g. “Bali 3 days, budget 3 juta, love beaches and food” or “2 days in Tokyo, anime & ramen”',
     example: 'Bali 3 days, budget 3 million rupiah, I love beaches and local food',

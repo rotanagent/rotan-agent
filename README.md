@@ -38,7 +38,7 @@
 | <img src="frontend/agents/sterling.jpg" width="90" /> | **Sterling** | Market analyst | A stock or coin (or two to compare) | Chart reading, indicators, latest news and live charts — not financial advice |
 | <img src="frontend/agents/lyra.jpg" width="90" /> | **Lyra** | Writer | Any text | Polished, formal or shorter text, ready-to-send replies, captions, translations |
 | <img src="frontend/agents/clara.jpg" width="90" /> | **Clara** | Tutor | Something confusing | A plain-words explanation with an analogy, an example and a quick quiz |
-| <img src="frontend/agents/atlas.jpg" width="90" /> | **Atlas** | Travel planner | Where, how long, budget, interests | A day-by-day plan with real places on a map, the weather forecast and a budget in local money |
+| <img src="frontend/agents/atlas.jpg" width="90" /> | **Atlas** | Travel planner | Where, how long, budget, interests | A day-by-day plan with real places on a map, the weather forecast and an estimated budget in local money |
 
 Every agent replies in the language you write in.
 

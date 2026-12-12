@@ -374,13 +374,13 @@ Structure:
 "**Your trip in a sentence:**" …
 For each day: "## Day N — <short theme>" with **Morning**, **Afternoon**, **Evening** bullets (and one food idea per day).
 "## Budget" — a markdown table (category · estimate in the local currency · notes) covering stay, food, local transport, tickets/activities and a buffer; say clearly these are estimates and whether the user's budget is comfortable, tight or generous.
-"## Getting around" (2-3 bullets), "## Weather" (summarize the forecast; if the trip dates are beyond the forecast, say typical conditions are unknown), "## Local tips" (3-5: etiquette, scams to avoid, what to pack).
+"## Getting around" (2-3 bullets), "## Weather" (summarize the forecast and say which dates it covers; the forecast only covers the next days from today — if the trip dates are beyond it, say typical conditions are unknown; if the user gave no travel dates, say the forecast is for the coming days and to check again closer to the trip), "## Local tips" (3-5: etiquette, scams to avoid, what to pack).
 ${SAME_LANG}`,
       user: `Request: ${text}
 Destination: ${plan.destination} (${points.map((p) => `${p.name}, ${p.region || ''} ${p.country || ''}`.trim()).join(' · ')}) · timezone ${points[0].timezone || '-'}
 Days: ${days}${plan.start ? ` starting ${plan.start}` : ''} · Travelers: ${plan.travelers || 'not given'} · Interests: ${(plan.interests || []).join(', ') || 'not given'}
 ${budgetLine}
-Weather forecast near ${points[0].name}:
+Weather forecast near ${points[0].name} (for the next days starting today, ${today()} — not necessarily the trip dates):
 ${forecast}
 Places (source: ${provider}):
 ${placeLines}`,

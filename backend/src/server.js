@@ -10,6 +10,7 @@ import agentsRouter from './routes/agents.js';
 import toolsRouter from './routes/tools.js';
 import marketRouter from './routes/market.js';
 import { toolNames } from './tools/index.js';
+import { chatOnce } from './lib/llm.js';
 
 const app = express();
 
@@ -24,10 +25,27 @@ app.use(helmet({
 app.use(cors({ origin: config.corsOrigin === '*' ? '*' : config.corsOrigin.split(',').map((s) => s.trim()) }));
 app.use(express.json({ limit: '1mb' }));
 
-app.get('/api/health', (_req, res) => {
+// Real check that the agents can answer: one tiny AI call, cached for 10 minutes
+// (shared by every visitor, so it costs at most ~6 calls an hour).
+const PROBE_TTL = 10 * 60_000;
+let probe = { ok: false, at: 0, provider: null };
+let probing = null;
+function checkAgents() {
+  if (Date.now() - probe.at < PROBE_TTL) return Promise.resolve(probe);
+  probing ||= chatOnce({ messages: [{ role: 'user', content: 'Reply with: OK' }], maxTokens: 40, temperature: 0, reasoning: 'low', signal: AbortSignal.timeout(20_000) })
+    .then((r) => ({ ok: true, at: Date.now(), provider: r.provider }))
+    .catch(() => ({ ok: false, at: Date.now(), provider: null }))
+    .then((r) => { probe = r; probing = null; return r; });
+  return probing;
+}
+
+app.get('/api/health', async (_req, res) => {
+  const agents = config.providers.length ? await checkAgents() : { ok: false, at: Date.now(), provider: null };
   res.json({
     status: 'ok',
     app: config.appName,
+    // Last real test of the AI (not just "a key exists")
+    agentsCheck: { ok: agents.ok, checkedAt: new Date(agents.at).toISOString(), answeredBy: agents.provider },
     // Hanya jumlah key yang ditampilkan — nilai key tidak pernah dikirim ke luar
     providers: config.providers.map((p) => ({ name: p.name, model: p.model, keys: p.pool.stats() })),
     services: { tavily: config.tavily.stats(), jina: config.jina.stats() },
@@ -92,11 +110,21 @@ Disallow: /api/
 Sitemap: ${origin(req)}/sitemap.xml
 `);
 });
-app.get('/sitemap.xml', (req, res) => {
-  const o = origin(req), day = new Date().toISOString().slice(0, 10);
+// lastmod = when the page file really changed (left out if that date looks unreliable)
+const pageFile = (p) => path.join(FRONTEND, p === '/' ? 'index.html' : p.slice(1));
+async function lastMod(p) {
+  const t = await fs.stat(pageFile(p)).then((s) => s.mtime).catch(() => null);
+  return t && t.getFullYear() >= 2025 && t <= new Date() ? t.toISOString().slice(0, 10) : null;
+}
+app.get('/sitemap.xml', async (req, res) => {
+  const o = origin(req);
+  const rows = await Promise.all(PAGES.map(async (p) => {
+    const d = await lastMod(p);
+    return `  <url><loc>${o}${p}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`;
+  }));
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${PAGES.map((p) => `  <url><loc>${o}${p}</loc><lastmod>${day}</lastmod></url>`).join('\n')}
+${rows.join('\n')}
 </urlset>
 `);
 });
