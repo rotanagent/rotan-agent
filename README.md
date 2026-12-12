@@ -5,7 +5,7 @@
 <h1 align="center">Rotan Agent</h1>
 
 <p align="center">
-  <b>Your anime AI team.</b> Captain Rotan and six specialists who research the web, fact-check viral messages,
+  <b>Your AI team.</b> Captain Rotan and six specialists who research the web, fact-check viral messages,
   read the markets, write for you, explain anything and plan your trips — each with their own job.<br/>
   Free · no sign-up · live data with real sources.<br/><br/>
   <b>👉 Try it live: <a href="https://rotanagent.xyz">rotanagent.xyz</a></b>
@@ -14,10 +14,36 @@
 <p align="center">
   <img alt="Node.js 20+" src="https://img.shields.io/badge/node-%3E%3D20-000?logo=node.js&logoColor=white" />
   <img alt="Express 5" src="https://img.shields.io/badge/express-5-000?logo=express&logoColor=white" />
+  <img alt="No build step" src="https://img.shields.io/badge/frontend-no%20build%20step-000" />
   <img alt="No sign-up" src="https://img.shields.io/badge/sign--up-none-000" />
   <img alt="Free" src="https://img.shields.io/badge/price-free-000" />
   <a href="https://x.com/rotanagentxyz"><img alt="Follow on X" src="https://img.shields.io/badge/follow-%40rotanagentxyz-000?logo=x&logoColor=white" /></a>
 </p>
+
+---
+
+## Contents
+
+1. [Watch the intro](#watch-the-intro)
+2. [What is Rotan Agent?](#what-is-rotan-agent)
+3. [Meet the team](#meet-the-team)
+4. [The agents in action](#the-agents-in-action)
+   — [Rotan](#rotan--captain) · [Sage](#sage--researcher) · [Vera](#vera--fact-checker) · [Sterling](#sterling--market-analyst) · [Lyra](#lyra--writer) · [Clara](#clara--tutor) · [Atlas](#atlas--travel-planner)
+5. [Rotan Markets](#rotan-markets)
+6. [How it works](#how-it-works)
+7. [Real data, not made up](#real-data-not-made-up)
+8. [Built to stay up](#built-to-stay-up)
+9. [Privacy & safety](#privacy--safety)
+10. [Screenshots](#screenshots)
+11. [Tech stack](#tech-stack)
+12. [API reference](#api-reference)
+13. [Run it on your computer](#run-it-on-your-computer)
+14. [Deploy](#deploy)
+15. [Project structure](#project-structure)
+16. [FAQ](#faq)
+17. [Release history](#release-history)
+18. [Links](#links)
+19. [Disclaimer](#disclaimer)
 
 ---
 
@@ -28,40 +54,272 @@
   <sub>28-second intro · <a href=".github/rotan-intro.mp4">download the full-quality video (MP4)</a></sub>
 </p>
 
+## What is Rotan Agent?
+
+Most AI apps give you **one chatbot** that tries to do everything. Rotan Agent gives you **a team**:
+seven agents, each built for **one job**, each with its own way of gathering real data before it answers.
+
+- **Pick a specialist** — or hand any task to **Rotan**, the captain, and he sends it to the right teammate.
+- **Watch them work.** Every step is shown live: what they search, which pages they read, when they start writing.
+- **Check the answer.** Facts come with numbered, clickable sources `[1]` `[2]`.
+- **No account, no payment.** Open the site and start.
+- **Any language.** Agents reply in the language you write in.
+
 ## Meet the team
 
 | | Agent | Job | What you give them | What you get back |
 |:-:|---|---|---|---|
 | <img src="frontend/agents/ronan.jpg" width="90" /> | **Rotan** | Captain | Any task | He reads it and hands it to the right teammate |
 | <img src="frontend/agents/sage.jpg" width="90" /> | **Sage** | Researcher | A question or a link | A report with numbered, clickable sources (quick, full or deep research) |
-| <img src="frontend/agents/vera.jpg" width="90" /> | **Vera** | Fact checker | A viral message, claim or news link | A clear verdict — True, Misleading, False or Unverified — with evidence |
+| <img src="frontend/agents/vera.jpg" width="90" /> | **Vera** | Fact checker | A viral message, claim or news link | A clear verdict — True, Mostly true, Misleading, False or Unverified — with evidence |
 | <img src="frontend/agents/sterling.jpg" width="90" /> | **Sterling** | Market analyst | A stock or coin (or two to compare) | Chart reading, indicators, latest news and live charts — not financial advice |
 | <img src="frontend/agents/lyra.jpg" width="90" /> | **Lyra** | Writer | Any text | Polished, formal or shorter text, ready-to-send replies, captions, translations |
-| <img src="frontend/agents/clara.jpg" width="90" /> | **Clara** | Tutor | Something confusing | A plain-words explanation with an analogy, an example and a quick quiz |
+| <img src="frontend/agents/clara.jpg" width="90" /> | **Clara** | Tutor | Something confusing | A plain-words explanation with an analogy, an example, a quiz and flashcards |
 | <img src="frontend/agents/atlas.jpg" width="90" /> | **Atlas** | Travel planner | Where, how long, budget, interests | A day-by-day plan with real places on a map, the weather forecast and an estimated budget in local money |
 
-Every agent replies in the language you write in.
+---
 
-## What’s inside
+## The agents in action
 
-- **Agents page** — pick an agent, type a task and watch every step live (what they search, what they read), then copy, download or share the answer and ask follow-ups.
-- **Character guides** — the first time you open an agent, they walk you through it (“click here, type there”). Skippable, and replayable with *Show me how*.
-- **Rotan Markets** — a free dashboard with live prices for stocks, crypto, gold and currencies, candlestick charts with indicators, a Buy / Neutral / Sell signal score, a market scanner, the Fear & Greed index, news, risk calculators and a “what if I had invested monthly?” simulator.
-- **Landing page** — animated hero, live market card and a team status that is checked against the server.
-- **Privacy first** — no accounts, nothing you type is stored on the server. See [`frontend/privacy.html`](frontend/privacy.html).
+> Every image below comes from a **real run** on [rotanagent.xyz](https://rotanagent.xyz) — real questions, real sources, real answers.
+
+### Rotan — Captain
+
+<img src=".github/screens/agent-rotan.jpg" alt="Rotan routing a question to Vera" width="100%" />
+
+**Not sure who to ask? Ask Rotan.** He reads your task, decides which specialist fits, and hands it over —
+you see the hand-off happen (“Assigning this to Vera, our Fact Checker”), then the specialist takes it from there.
+
+- **Try:** *“Is it true that the Great Wall of China is visible from space?”* → sent to **Vera**
+- Works for every kind of task: research, rumors, stocks, text to fix, things to explain, trips.
+
+### Sage — Researcher
+
+<img src=".github/screens/agent-sage.jpg" alt="Sage researching the cheapest electric cars of 2026 with sources" width="100%" />
+
+**Research with real sources.** Sage plans several web searches, checks the latest news, reads the best pages
+and writes an answer where every fact is cited.
+
+| Mode | What you get |
+|---|---|
+| **Quick answer** | A short, direct answer with sources |
+| **Full report** | Direct answer, key findings, a comparison table when useful |
+| **Deep research** | More searches, more pages read, a longer report |
+
+- **Paste a link** and Sage reads and summarizes the page.
+- Sources show up as numbered chips — click to open the original.
+
+### Vera — Fact Checker
+
+<img src=".github/screens/agent-vera.jpg" alt="Vera stamping FALSE on a viral claim" width="100%" />
+
+**Before you forward it, ask Vera.** She strips the hype from a viral message (“share before it’s deleted!!”),
+pulls out the single claim, searches fact-checkers, health agencies and news, and gives a clear verdict.
+
+- **Verdict card:** True · Mostly true · Misleading · False · Unverified, with a confidence level.
+- **Evidence:** 2–4 bullet points, each with sources.
+- **Share box:** a ready-to-send correction you can paste back into the group chat (one-click WhatsApp).
+
+### Sterling — Market Analyst
+
+<img src=".github/screens/agent-sterling.jpg" alt="Sterling reading a real AAPL chart" width="100%" />
+
+**Reads the charts for you.** Name a stock or coin — or compare two (“BTC vs ETH”). Sterling pulls **two years
+of daily prices**, computes the indicators, compares it with the market and reads the latest news.
+
+- Trend & momentum in plain words · support, resistance and a volatility-based stop · RSI, MACD, moving averages
+- Live candlestick charts next to the answer
+- US stocks, Indonesian stocks (IDX), crypto, gold, forex
+- **Not financial advice** — and he says so.
+
+### Lyra — Writer
+
+<img src=".github/screens/agent-lyra.jpg" alt="Lyra turning a sloppy message into a formal one" width="100%" />
+
+**Rewrites, replies, translates.**
+
+| Mode | What it does |
+|---|---|
+| **Polish** | Clear, natural and correct — same meaning, same tone |
+| **Formal** | Professional version, with a before/after view of every change |
+| **Shorter** | Same message, fewer words |
+| **Write replies** | Three ready-to-send replies (friendly, professional, brief) |
+| **Captions** | Three social captions, short to long |
+| **→ English / → Indonesian** | Natural translation, not word-for-word |
+
+### Clara — Tutor
+
+<img src=".github/screens/agent-clara.jpg" alt="Clara quizzing on compound interest" width="100%" />
+
+**Explains anything. Then quizzes you.** Clara looks the topic up, then explains it with an analogy and a worked example.
+
+- Levels: **Super simple** · **Normal** · **In depth** · **Quiz me**
+- An interactive quiz (3 questions, or 5 in quiz mode) with explanations, plus flip-flashcards.
+
+### Atlas — Travel Planner
+
+<img src=".github/screens/agent-atlas.jpg" alt="Atlas planning 3 days in Bali on a real map" width="100%" />
+
+**Plans trips with real places.** Tell Atlas where, how long, your budget and what you like.
+
+- **Real places** from OpenTripMap (rated sights and restaurants), pinned on a map — tap a pin to open Google Maps.
+- **Live weather forecast** for the destination, and it says which dates the forecast covers.
+- **Budget table** in the local currency (today’s exchange rate) — clearly marked as estimates.
+- Pace: **Balanced** · **Relaxed** · **Packed**.
+
+---
+
+## Rotan Markets
+
+<img src=".github/screens/markets.jpg" alt="Rotan Markets dashboard" width="100%" />
+
+A free dashboard for everyone — no account needed.
+
+- **Live prices** for US & Indonesian stocks, indices, crypto, gold, oil and currencies
+- **Candlestick charts** with moving averages, RSI, MACD and Bollinger Bands
+- **Signal score** (Buy / Neutral / Sell) built from several indicators, with the reasons listed
+- **Market scanner** — sort a whole list by score, trend or momentum
+- **Crypto Fear & Greed** index and trending coins
+- **News** for any company or topic
+- **Calculators** — position size & risk, compound growth with inflation, and a **“what if I had invested every month?”** backtest on real historical prices
+- **Watchlist** saved in your own browser
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    U([You]) -->|task| R{Rotan<br/>captain}
+    U -->|or pick directly| A
+    R -->|hands it to| A[Specialist agent]
+    A -->|1 · gather real data| D[(Web search · pages · news<br/>prices · places · weather)]
+    D --> A
+    A -->|2 · write from that data| M[AI model<br/>Groq → Gemini → OpenRouter]
+    M -->|3 · streamed live, with sources| U
+```
+
+1. **You give a task** — to a specialist or to Rotan.
+2. **The agent gathers real data first.** Each agent has its own fixed pipeline: Sage and Vera search and read pages,
+   Sterling loads prices and news, Atlas finds places and the forecast, Clara looks the topic up.
+3. **An AI model writes the answer from that data** and cites it. The answer is **streamed** to the page,
+   together with every step, the sources, charts or map pins.
+4. **Ask a follow-up** — the agent remembers the last question and answer.
+
+The page receives a stream of events: `step` → `assigned` → `sources` / `charts` / `places` → `token`… → `done`.
+
+---
 
 ## Real data, not made up
 
 | Data | Source |
 |---|---|
+| AI models | Groq (gpt-oss) → Google Gemini → OpenRouter (switches automatically when one hits a limit) |
 | Web search | Tavily → Jina → DuckDuckGo → Wikipedia (automatic fallback) |
-| News | Google News |
-| Stocks, crypto, gold, forex | Yahoo Finance |
-| Market sentiment | alternative.me Fear & Greed |
-| Places for trips | OpenTripMap (or Wikipedia geosearch without a key) |
+| Reading links | Jina Reader |
+| News | Google News (last 14 days) |
+| Stocks, crypto, gold, forex | Yahoo Finance (may be delayed ~15 min) |
+| Market sentiment | alternative.me Crypto Fear & Greed · CoinGecko trending |
+| Places for trips | OpenTripMap (or Wikipedia geosearch without a key) · maps © OpenStreetMap |
 | Weather & geocoding | Open-Meteo |
 | Exchange rates | open.er-api.com |
-| AI models | Groq → Gemini → OpenRouter (switches automatically when one hits a limit) |
+
+Anything illustrative on the landing page is labelled **Example**. The full list with live status is on
+[rotanagent.xyz/about.html](https://rotanagent.xyz/about.html).
+
+## Built to stay up
+
+- **Three AI providers with automatic fallback** — if one is down or out of quota, the next one answers.
+- **Key rotation** — several keys per service; a key that hits a limit cools down, a rejected key is switched off.
+- **Real health check** — `/api/health` runs an actual tiny AI request (cached for 10 minutes), so “online” means *it really answered*.
+- **Fair-use rate limits** per minute, so the free site stays fast for everyone.
+- **Safe errors** — provider error details stay in the server log; visitors get a plain message.
+
+## Privacy & safety
+
+- **No accounts, no sign-up, no email.**
+- **Nothing you type is stored on our servers.** Recent tasks and your watchlist live in **your own browser**.
+- Tasks are sent to the AI and data providers listed above to produce the answer.
+- **No token, no coin, no payment.** Rotan Agent doesn’t sell anything and never asks for a wallet.
+- Strict security headers (Helmet CSP), no inline scripts.
+
+Details: [privacy.html](https://rotanagent.xyz/privacy.html)
+
+---
+
+## Screenshots
+
+| Home | The team |
+|---|---|
+| <img src=".github/screens/home.jpg" alt="Landing page" /> | <img src=".github/screens/agents-page.jpg" alt="Agents page" /> |
+
+| About & live status | Markets |
+|---|---|
+| <img src=".github/screens/about.jpg" alt="About page" /> | <img src=".github/screens/markets.jpg" alt="Markets dashboard" /> |
+
+Every agent gives a short, skippable **“click here, type there”** tour the first time you open it
+(replay any time with *Show me how*).
+
+---
+
+## Tech stack
+
+| Layer | What |
+|---|---|
+| Server | Node.js 20+ · Express 5 (ES modules) · Helmet · express-rate-limit |
+| Streaming | Server-Sent Events (SSE) |
+| AI | OpenAI-compatible APIs: Groq, Google Gemini, OpenRouter |
+| Charts | TradingView Lightweight Charts |
+| Maps | Leaflet + OpenStreetMap |
+| Frontend | Plain HTML, CSS and JavaScript — **no build step, no framework** |
+| Fonts | Bricolage Grotesque · Plus Jakarta Sans · JetBrains Mono |
+| Hosting | Railway · Cloudflare DNS |
+
+---
+
+## API reference
+
+All endpoints are public and read-only (no keys are ever returned).
+
+### Agents
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/agents` | List agents and their modes |
+| `POST` | `/api/agents/:id` | Run an agent — `id` is `ronan`, `sage`, `vera`, `sterling`, `lyra`, `clara` or `atlas`. Returns an SSE stream |
+| `GET` | `/api/health` | Server status, providers, and the last **real** AI test |
+
+```bash
+curl -N -X POST https://rotanagent.xyz/api/agents/vera \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Drinking hot lemon water cures cancer"}'
+```
+
+Body: `{ "text": "...", "option": "<mode>", "previous": { "question": "...", "answer": "..." } }` (`option` and `previous` are optional, max 8,000 characters).
+
+Stream events: `step` · `assigned` · `sources` · `charts` · `places` · `token` · `done` · `error`
+
+### Markets
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/market/overview` | Indices, stocks, crypto, commodities and currencies |
+| `GET` | `/api/market/quote?symbols=AAPL,BTC` | Latest prices |
+| `GET` | `/api/market/search?q=apple` | Find a symbol |
+| `GET` | `/api/market/chart/:symbol?range=1y` | Candles + full technical analysis |
+| `GET` | `/api/market/news?q=nvidia` | Recent news |
+| `GET` | `/api/market/sentiment` | Crypto Fear & Greed + trending coins |
+| `GET` | `/api/market/scanner?list=us` | Score a whole list |
+| `POST` | `/api/market/backtest/dca` | “Invested every month” backtest on real prices |
+
+### Tools
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/tools` | List tools (web search, Wikipedia, weather, currency, calculator, date/time, market) |
+| `POST` | `/api/tools/:name` | Run one tool directly |
+
+---
 
 ## Run it on your computer
 
@@ -95,21 +353,112 @@ Only **one AI key** is required. Everything else is optional and has a free fall
 Several keys per service can be listed with commas — the server rotates them and skips any that hit a limit.
 **Never commit your `.env`** — it is already in `.gitignore`.
 
+## Deploy
+
+The repo root has a `package.json` that builds and starts the server in `backend/`, so most Node hosts work with zero config.
+
+**Railway** (what rotanagent.xyz uses):
+
+1. New project → deploy this repo (or `railway up` from the repo root).
+2. Add your keys as variables, plus `PUBLIC_URL=https://your-domain` and `NODE_ENV=production`.
+3. Add your custom domain and point a `CNAME` to the target Railway gives you.
+
+---
+
 ## Project structure
 
 ```
-backend/          Node.js + Express server
-  src/routes/     agents.js (the seven agents), market.js, tools.js
-  src/lib/        AI providers & key rotation, market data, indicators, travel
-  src/tools/      web search, Wikipedia, weather, currency, calculator…
-frontend/         plain HTML/CSS/JS — no build step
-  index.html      landing page
-  agents.html     the team
-  investor.html   Rotan Markets
-  agents/         character art
+package.json        deploy entry: builds & starts backend/
+jalankan.bat        Windows one-click start
+backend/            Node.js + Express server
+  src/server.js     app, security headers, rate limits, health check, sitemap
+  src/config.js     providers, key pools & rotation
+  src/routes/
+    agents.js       the seven agents (one pipeline each) + SSE streaming
+    market.js       markets API, scanner, DCA backtest
+    tools.js        direct tool access
+  src/lib/
+    llm.js          AI providers with fallback
+    market.js       Yahoo Finance, news, sentiment
+    indicators.js   SMA, RSI, MACD, Bollinger, ATR, signal score
+    travel.js       geocoding, places, distances
+  src/tools/        web search, Wikipedia, weather, currency, calculator…
+  scripts/          key checker
+frontend/           plain HTML/CSS/JS — no build step
+  index.html        landing page
+  agents.html       the team (agents.js: results, verdict card, quiz, diff, map)
+  investor.html     Rotan Markets
+  about.html        how it works, data sources, live status
+  privacy.html      privacy & terms
+  guide.js          character tours + ambient light
+  agents/           character art
+.github/            banner, intro video, screenshots
 ```
+
+---
+
+## FAQ
+
+<details>
+<summary><b>Is it really free?</b></summary>
+
+Yes. Every agent and the markets dashboard work with no sign-up and no payment. There’s a fair per-minute limit so it stays fast for everyone.
+</details>
+
+<details>
+<summary><b>Is there a token or coin?</b></summary>
+
+No. Rotan Agent has no token, no coin and never asks for a wallet.
+</details>
+
+<details>
+<summary><b>Where do the answers come from?</b></summary>
+
+Each agent gathers real data first (web pages, news, prices, places, weather) and an AI model writes the answer from it, citing the sources. Click any <code>[1]</code> to open the original.
+</details>
+
+<details>
+<summary><b>Can the agents be wrong?</b></summary>
+
+Yes — AI can make mistakes. That’s why every answer shows its sources and steps. Double-check anything important; market analysis is never financial advice.
+</details>
+
+<details>
+<summary><b>Which languages work?</b></summary>
+
+Agents reply in the language you write in. Lyra also translates between English and Indonesian.
+</details>
+
+<details>
+<summary><b>Is what I type saved?</b></summary>
+
+Not on our servers. Recent tasks and your watchlist are kept only in your own browser.
+</details>
+
+<details>
+<summary><b>Can I run my own copy?</b></summary>
+
+Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One free Groq key is enough to start.
+</details>
+
+---
+
+## Release history
+
+| Date | What changed |
+|---|---|
+| **Dec 8, 2026** | First version: seven agents, markets dashboard, code published on GitHub |
+| **Dec 9, 2026** | Custom result views — Vera’s verdict card, Clara’s quiz & flashcards, Lyra’s before/after · new logo · social links |
+| **Dec 12, 2026** | Live at **rotanagent.xyz** · intro video · real AI health check · Atlas weather & language fixes · new typography · About page |
+
+## Links
+
+- 🌐 Website — [rotanagent.xyz](https://rotanagent.xyz)
+- 📖 About, data sources & live status — [rotanagent.xyz/about.html](https://rotanagent.xyz/about.html)
+- 𝕏 X — [@rotanagentxyz](https://x.com/rotanagentxyz)
+- 🐞 Bugs & ideas — [GitHub issues](https://github.com/rotanagent/rotan-agent/issues)
 
 ## Disclaimer
 
 Agents can make mistakes — double-check anything important. Market data may be delayed and nothing here is financial advice.
-Rotan, Sage, Vera, Sterling, Lyra, Clara and Atlas are Rotan Agent’s own original characters.
+Trip budgets are estimates. Rotan, Sage, Vera, Sterling, Lyra, Clara and Atlas are Rotan Agent’s own original characters.
