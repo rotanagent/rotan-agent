@@ -1326,3 +1326,6 @@ body { font-feature-settings: normal; letter-spacing: 0; word-spacing: .05em; }
 .member b, .agent-card b, .who h2, .hm-summon b, .tour-who b, .mock-char-tag b, .faq-host-name b, .team-stats b, .stats strong, .num { letter-spacing: -.025em; }
 .out h3, .doc h2, .cq-head h3 { font-weight: 650; letter-spacing: -.02em; }
 .cta-word { font-weight: 800; letter-spacing: -.04em; }
+/* form fields and buttons don't inherit spacing by default */
+input, textarea, select, button { font-family: inherit; word-spacing: .05em; letter-spacing: 0; }
+input::placeholder, textarea::placeholder { word-spacing: .05em; }
