@@ -25,7 +25,8 @@ async function cached(key, ttlMs, fn) {
 }
 
 async function fetchJSON(url, timeout = 12_000) {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(timeout) });
+  const cg = (process.env.COINGECKO_API_KEY || '').trim() && url.startsWith('https://api.coingecko.com/');
+  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', ...(cg && { 'x-cg-demo-api-key': process.env.COINGECKO_API_KEY.trim() }) }, signal: AbortSignal.timeout(timeout) });
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status} from ${new URL(url).host}`);
     err.status = res.status;

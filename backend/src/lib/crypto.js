@@ -5,8 +5,11 @@
  * Risk level is computed here from fixed rules — never by the AI.
  */
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; RotanAgent/1.0)', Accept: 'application/json' };
+// Optional free CoinGecko Demo key raises the rate limit (sent only to api.coingecko.com)
+const CG_KEY = (process.env.COINGECKO_API_KEY || '').trim();
 async function getJSON(url, timeout = 20_000) {
-  const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(timeout) });
+  const headers = CG_KEY && url.startsWith('https://api.coingecko.com/') ? { ...UA, 'x-cg-demo-api-key': CG_KEY } : UA;
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
   if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).hostname}`);
   return res.json();
 }
