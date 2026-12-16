@@ -271,7 +271,7 @@ Anything illustrative on the landing page is labelled **Example**. The full list
 - **No accounts, no sign-up, no email.**
 - **Nothing you type is stored on our servers.** Recent tasks and your watchlist live in **your own browser**.
 - Tasks are sent to the AI and data providers listed above to produce the answer.
-- **No token, no coin, no payment.** Rotan Agent doesn’t sell anything and never asks for a wallet.
+- **No payment and no wallet needed to use it.** Every agent works without the token, a wallet or an account.
 - Strict security headers (Helmet CSP), no inline scripts.
 
 Details: [privacy.html](https://rotanagent.xyz/privacy.html)
@@ -479,9 +479,9 @@ Yes. Every agent and the markets dashboard work with no sign-up and no payment. 
 </details>
 
 <details>
-<summary><b>Is there a token or coin?</b></summary>
+<summary><b>Is there an official token?</b></summary>
 
-No. Rotan Agent has no token, no coin and never asks for a wallet.
+Yes — **$ROTAN** on **Robinhood Chain**. The only official contract is <code>0xbc9c271dfbbcb37c62d322bebe86bdcf73fdb015</code> (also on <a href="https://rotanagent.xyz/about.html#token">rotanagent.xyz/about.html</a>). Any other token using the ROTAN name is not ours. You never need the token to use the agents. Not financial advice.
 </details>
 
 <details>
@@ -524,6 +524,18 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 | **Dec 9, 2026** | Custom result views — Vera’s verdict card, Clara’s quiz & flashcards, Lyra’s before/after · new logo · social links |
 | **Dec 12, 2026** | Live at **rotanagent.xyz** · intro video · real AI health check · Atlas weather & language fixes · new typography · About page |
 | **Dec 13, 2026** | New agents: **Nova, the anime guide** (real AniList titles, trailers, legal streaming links) and **Scout, the token scout** (real token, safety scan, copycat warning, rule-based risk) · full README guide |
+| **Dec 16, 2026** | Official token **$ROTAN** launched on Robinhood Chain · CA published on the site and in this README · Scout always resolves ROTAN to the official contract |
+
+## Official token
+
+| | |
+|---|---|
+| Token | **$ROTAN** — Rotan Agent |
+| Chain | Robinhood Chain |
+| Contract (CA) | `0xbc9c271dfbbcb37c62d322bebe86bdcf73fdb015` |
+| Chart | [DexScreener](https://dexscreener.com/robinhood/0xbc9c271dfbbcb37c62d322bebe86bdcf73fdb015) |
+
+This is the **only** official contract. Always verify it on [rotanagent.xyz/about.html](https://rotanagent.xyz/about.html#token) — or ask Scout: “check ROTAN”.
 
 ## Links
 
