@@ -325,6 +325,7 @@ ${DATA_BLOCK('{"quiz": [{"q": "<question>", "options": ["<A>", "<B>", "<C>", "<D
 Write ${opt.startsWith('QUIZ') ? 5 : 3} quiz questions of rising difficulty (vary which option is correct) and 4 flashcards.`,
         user: `${text}\n\nBackground notes:\n${sources.map((s, i) => `[${i + 1}] ${s.title}\n${clip(s.content, 1800)}`).join('\n\n') || '(none)'}`,
         sources: sources.map((s) => ({ title: s.title, url: s.url })),
+        quizCount: opt.startsWith('QUIZ') ? 5 : 3, // the server adds the quiz itself if the model forgets it
       };
     },
   },
@@ -730,8 +731,18 @@ router.post('/:id', async (req, res) => {
     const system = lang ? `${job.system}
 
 The user wrote in ${lang}. Write the whole reply (headings and labels too) in ${lang}.` : job.system;
+    let full = '';
     for await (const ev of chatStream({ messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }], temperature, reasoning, signal: ac.signal })) {
-      if (ev.type === 'delta') send('token', { content: ev.content });
+      if (ev.type === 'delta') { full += ev.content; send('token', { content: ev.content }); }
+    }
+    // Clara: if the model skipped the quiz block, write it now from the answer so the quiz always appears
+    if (job.quizCount && !/```rotan/.test(full)) {
+      step('Writing your quiz');
+      const quiz = await thinkJSON(
+        `Write a quiz about the explanation below. Return JSON {"quiz": [{"q": "<question>", "options": ["<A>", "<B>", "<C>", "<D>"], "answer": <index 0-3 of the correct option>, "why": "<one-line explanation>"}], "cards": [{"front": "<key term>", "back": "<short definition>"}]} with ${job.quizCount} questions of rising difficulty and 4 flashcards.${lang ? ` Write all text in ${lang}.` : ''}`,
+        clip(full, 2400), 1400,
+      );
+      if (Array.isArray(quiz?.quiz) && quiz.quiz.length) send('token', { content: `\n\n\`\`\`rotan\n${JSON.stringify({ quiz: quiz.quiz, cards: quiz.cards || [] })}\n\`\`\`\n` });
     }
     send('done', {});
   } catch (err) {

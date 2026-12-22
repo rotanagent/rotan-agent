@@ -608,7 +608,13 @@ function veraCard(d, body, sources, offset) {
 
 /* ---------- Clara: interactive quiz + flashcards ---------- */
 function claraQuiz(d) {
-  const quiz = d.quiz.filter((q) => q?.q && Array.isArray(q.options) && q.options.length >= 2).slice(0, 6);
+  // Shuffle each question's options so the right answer isn't always in the same spot (AI models love "B")
+  const shuffle = (q) => {
+    const idx = q.options.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return { ...q, options: idx.map((i) => q.options[i]), answer: idx.indexOf(Number(q.answer)) };
+  };
+  const quiz = d.quiz.filter((q) => q?.q && Array.isArray(q.options) && q.options.length >= 2 && Number(q.answer) >= 0 && Number(q.answer) < q.options.length).slice(0, 6).map(shuffle);
   const cards = (d.cards || []).filter((c) => c?.front && c?.back).slice(0, 6);
   const box = document.createElement('section');
   box.className = 'cq';
