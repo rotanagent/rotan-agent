@@ -562,10 +562,102 @@ const TEAM = {
   scout: 'Scout (Token Scout): a crypto token or memecoin — is it safe or a scam/rug, its liquidity, holders, what is trending or pumping in crypto right now',
   nova: 'Nova (Anime Guide): anime or manga — what to watch or read next, shows like X, what is airing this season, is a show worth it, where to watch it',
 };
+const NAME = (id) => (id === 'ronan' ? 'Rotan' : id[0].toUpperCase() + id.slice(1));
+const ROLE = (id) => TEAM[id]?.match(/\((.+?)\)/)?.[1] || '';
+
+/**
+ * Team Mode: Rotan plans, 2–4 teammates gather real data in parallel and each writes a short brief,
+ * then Rotan streams one combined report. Sources are renumbered so every [n] stays clickable.
+ */
+async function teamPrepare(text, step, send) {
+  step('Rotan is planning the team');
+  const plan = await thinkJSON(
+    `You are Rotan, captain of an AI team. Pick the 2 to 4 teammates whose skills clearly help with the user's request, and give each ONE specific task they can do alone.
+${Object.entries(TEAM).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
+Write each task in English (the final report is translated for the user) and in the form that teammate expects (scout: just the coin name, e.g. "PEPE"; sterling: the stock or coin, e.g. "PEPE" or "NVDA"; atlas: destination, days and budget; vera: the exact claim; sage: a research question).
+Pick at least 2 teammates that each add something different. Good teams: a coin or token (\"should I buy PEPE\") → scout (safety) + sterling (chart) + sage (latest news); a stock → sterling + sage; a viral claim → vera + sage; a trip → atlas + sage (latest travel news or rules); a topic to learn → clara + sage; an anime → nova + sage. Return JSON {"members": [{"agent": "<id>", "task": "<task>"}]}.`,
+    text, 500,
+  );
+  const seen = new Set();
+  let members = (plan?.members || [])
+    .filter((m) => m && TEAM[m.agent] && typeof m.task === 'string' && m.task.trim() && !seen.has(m.agent) && seen.add(m.agent))
+    .slice(0, 4).map((m) => ({ id: m.agent, task: m.task.trim() }));
+  if (!members.length) members = [{ id: 'sage', task: text }];
+  // a team is at least two — add the most useful partner if the plan picked only one
+  if (members.length === 1) {
+    const partner = { scout: 'sterling', sterling: 'sage', atlas: 'sage', vera: 'sage', nova: 'sage', clara: 'sage', lyra: 'sage', sage: 'vera' }[members[0].id];
+    if (partner) members.push({ id: partner, task: partner === 'sterling' ? members[0].task : text });
+  }
+  send('team', { members: members.map((m) => ({ id: m.id, name: NAME(m.id), role: ROLE(m.id), task: m.task })) });
+  step(`Team: ${members.map((m) => NAME(m.id)).join(', ')}`);
+
+  // Phase 1 — every teammate gathers real data at the same time
+  const jobs = await Promise.all(members.map(async (m) => {
+    send('member', { id: m.id, status: 'working' });
+    const mate = AGENTS[m.id];
+    try {
+      const job = await mate.prepare(m.task, mate.options[mate.defaultOption], (t) => step(`${NAME(m.id)}: ${t}`), send);
+      if (job.charts?.length) send('charts', { symbols: job.charts });
+      if (job.places?.length) send('places', { places: job.places });
+      if (job.anime?.length) send('anime', { items: job.anime });
+      if (job.scout) send('scout', job.scout);
+      return { ...m, job };
+    } catch (e) {
+      send('member', { id: m.id, status: 'failed', brief: e instanceof HttpError ? e.message : 'Could not finish this part.' });
+      return { ...m, job: null };
+    }
+  }));
+
+  // Phase 2 — renumber sources, then each teammate writes a short brief (in parallel)
+  let offset = 0;
+  const sources = [];
+  for (const j of jobs) {
+    j.offset = offset;
+    const own = j.job?.sources || [];
+    sources.push(...own);
+    offset += own.length;
+  }
+  const lang = userLanguage(text);
+  const briefs = await Promise.all(jobs.map(async (j) => {
+    if (!j.job) return null;
+    try {
+      const { message } = await chatOnce({
+        temperature: 0.3, maxTokens: 900, reasoning: 'low',
+        messages: [
+          { role: 'system', content: `${j.job.system}\n\nTEAM MODE: you are one member of a team. Instead of the full answer, write ONLY a short brief: 3–5 bullet points (max 110 words) with your most important findings, citing sources as [n]. No headings, no intro, no data block.${lang ? ` Write it in ${lang}.` : ''}` },
+          { role: 'user', content: j.job.user },
+        ],
+      });
+      const brief = String(message.content || '').replace(/```rotan[\s\S]*?(```|$)/g, '').replace(/【(\d{1,2})(?:†[^】]*)?】/g, '[$1]')
+        .replace(/\[(\d{1,2})\]/g, (_, n) => `[${Number(n) + j.offset}]`).trim();
+      send('member', { id: j.id, status: 'done', brief });
+      return { id: j.id, task: j.task, brief };
+    } catch {
+      send('member', { id: j.id, status: 'failed', brief: 'Could not finish this part.' });
+      return null;
+    }
+  }));
+  const done = briefs.filter(Boolean);
+  if (!done.length) throw new HttpError(502, 'The team could not finish this one. Please try again in a moment.');
+  step('Rotan is writing the team report');
+  return {
+    system: `You are Rotan, captain of an AI team. Today is ${today()}. Your teammates investigated the user's request; their briefs are below.
+Write the TEAM REPORT using ONLY the briefs:
+"**Bottom line:**" — 2–3 sentences that answer the user directly.
+Then one section per teammate: "### <Name> — <what they checked>" with 2–3 bullets of their key findings. Keep every [n] citation exactly as written.
+Then "## What the team suggests" — 2–3 practical next steps. Never tell the user to buy or sell; if markets or tokens are involved, end with a one-line "not financial advice" note.
+Never invent facts beyond the briefs. ${SAME_LANG}`,
+    user: `Request: ${text}\n\n${done.map((b) => `${NAME(b.id)} (${ROLE(b.id)}) — task: ${b.task}\n${b.brief}`).join('\n\n')}`,
+    sources,
+    reasoning: 'low',
+  };
+}
+
 AGENTS.ronan = {
-  options: { default: '' },
+  options: { default: '', team: 'team' },
   defaultOption: 'default',
-  async prepare(text, _opt, step) {
+  async prepare(text, opt, step, send) {
+    if (opt === 'team' && send) return teamPrepare(text, step, send);
     step('Reading your task');
     let pick = isUrl(text) ? 'sage' : null;
     if (!pick) {
@@ -621,7 +713,7 @@ router.post('/:id', async (req, res) => {
       if (typeof r?.task === 'string' && r.task.trim()) task = r.task.trim();
     }
 
-    const job = await agent.prepare(task, agent.options[optKey], step);
+    const job = await agent.prepare(task, agent.options[optKey], step, send);
     if (job.assignedTo) send('assigned', { id: job.assignedTo });
     if (job.sources?.length) send('sources', { sources: job.sources, citeOffset: job.citeOffset || 0 });
     if (job.charts?.length) send('charts', { symbols: job.charts });

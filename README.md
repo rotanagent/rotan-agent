@@ -26,24 +26,25 @@
 
 1. [Watch the intro](#watch-the-intro)
 2. [What is Rotan Agent?](#what-is-rotan-agent)
-3. [Meet the team](#meet-the-team)
-4. [The agents in action](#the-agents-in-action)
+3. [Team Mode — new](#team-mode--new)
+4. [Meet the team](#meet-the-team)
+5. [The agents in action](#the-agents-in-action)
    — [Rotan](#rotan--captain) · [Sage](#sage--researcher) · [Vera](#vera--fact-checker) · [Sterling](#sterling--market-analyst) · [Lyra](#lyra--writer) · [Clara](#clara--tutor) · [Atlas](#atlas--travel-planner) · [Nova](#nova--anime-guide) · [Scout](#scout--token-scout)
-5. [Rotan Markets](#rotan-markets)
-6. [How it works](#how-it-works)
-7. [Real data, not made up](#real-data-not-made-up)
-8. [Built to stay up](#built-to-stay-up)
-9. [Privacy & safety](#privacy--safety)
-10. [Screenshots](#screenshots)
-11. [Tech stack](#tech-stack)
-12. [API reference](#api-reference)
-13. [Run it on your computer](#run-it-on-your-computer)
-14. [Deploy](#deploy)
-15. [Project structure](#project-structure)
-16. [FAQ](#faq)
-17. [Release history](#release-history)
-18. [Links](#links)
-19. [Disclaimer](#disclaimer)
+6. [Rotan Markets](#rotan-markets)
+7. [How it works](#how-it-works)
+8. [Real data, not made up](#real-data-not-made-up)
+9. [Built to stay up](#built-to-stay-up)
+10. [Privacy & safety](#privacy--safety)
+11. [Screenshots](#screenshots)
+12. [Tech stack](#tech-stack)
+13. [API reference](#api-reference)
+14. [Run it on your computer](#run-it-on-your-computer)
+15. [Deploy](#deploy)
+16. [Project structure](#project-structure)
+17. [FAQ](#faq)
+18. [Release history](#release-history)
+19. [Links](#links)
+20. [Disclaimer](#disclaimer)
 
 ---
 
@@ -64,6 +65,14 @@ nine agents, each built for **one job**, each with its own way of gathering real
 - **Check the answer.** Facts come with numbered, clickable sources `[1]` `[2]`.
 - **No account, no payment.** Open the site and start.
 - **Any language.** Agents reply in the language you write in.
+
+## Team Mode — new
+
+**One question. The whole team on it.** Pick **✦ Team mode** on Rotan (or open [rotanagent.xyz/agents.html#team](https://rotanagent.xyz/agents.html#team)) and:
+
+1. **Rotan plans the job** and picks 2–4 specialists — e.g. *“Should I buy PEPE?”* → Scout (token safety) + Sterling (chart) + Sage (latest news).
+2. **They all gather real data at the same time.** You watch each one work in its own card, live.
+3. **Each writes a short brief**, then **Rotan merges them into one team report** — bottom line, one section per agent, next steps — with every source renumbered so each `[n]` still opens the original.
 
 ## Meet the team
 
@@ -317,7 +326,7 @@ All endpoints are public and read-only (no keys are ever returned).
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/agents` | List agents and their modes |
-| `POST` | `/api/agents/:id` | Run an agent — `id` is `ronan`, `sage`, `vera`, `sterling`, `lyra`, `clara`, `atlas`, `nova` or `scout`. Returns an SSE stream |
+| `POST` | `/api/agents/:id` | Run an agent (Rotan with `"option": "team"` runs Team Mode) — `id` is `ronan`, `sage`, `vera`, `sterling`, `lyra`, `clara`, `atlas`, `nova` or `scout`. Returns an SSE stream |
 | `GET` | `/api/health` | Server status, providers, and the last **real** AI test |
 
 ```bash
@@ -518,6 +527,7 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 | **Dec 9, 2026** | Custom result views — Vera’s verdict card, Clara’s quiz & flashcards, Lyra’s before/after · new logo · social links |
 | **Dec 12, 2026** | Live at **rotanagent.xyz** · intro video · real AI health check · Atlas weather & language fixes · new typography · About page |
 | **Dec 13, 2026** | New agents: **Nova, the anime guide** (real AniList titles, trailers, legal streaming links) and **Scout, the token scout** (real token, safety scan, copycat warning, rule-based risk) · full README guide |
+| **Dec 22, 2026** | **Team Mode** — one question, 2–4 agents in parallel, one merged team report · Sterling finds meme coins correctly (PEPE, WIF, BONK…) |
 
 ## Links
 

@@ -1354,3 +1354,14 @@ input::placeholder, textarea::placeholder { word-spacing: .05em; }
 
 .ca-inline { font-family: var(--mono); font-size: .82em; overflow-wrap: anywhere; }
 .sc-chips i.off { border-color: #34d399; color: #6ee7b7; }
+
+/* ===== Team Mode (landing mock) ===== */
+.tmock { padding-bottom: 18px; }
+.tmock .tq { margin: 16px 18px 12px; padding: 12px 16px; border-radius: 16px 16px 16px 6px; background: #fff; color: #000; font-weight: 650; font-size: .95rem; display: inline-block; }
+.tmock .trow { display: flex; align-items: center; gap: 12px; margin: 8px 18px 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.tmock .trow img, .tmock .treport img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; object-position: top; border: 1.5px solid var(--c, #fff); }
+.tmock .trow b { display: block; font-family: var(--display); font-size: 1rem; }
+.tmock .trow span { font-size: .8rem; color: #a1a1aa; }
+.tmock .trow em { margin-left: auto; font-style: normal; font-weight: 800; color: #34d399; }
+.tmock .treport { display: flex; align-items: center; gap: 12px; margin: 12px 18px 0; padding: 12px 14px; border-radius: 14px; background: linear-gradient(90deg, rgba(232,121,249,.14), rgba(34,211,238,.1)); border: 1px solid rgba(255,255,255,.18); font-size: .9rem; }
+.tmock .treport img { border-color: #fff; }

@@ -11,9 +11,9 @@ const AGENTS = {
     task: 'Reads any task and hands it to the right teammate.',
     greet: "I'm Rotan, captain of the team. Not sure who to ask? Tell me the task — I'll send the right agent.",
     placeholder: 'Describe any task — research, a rumor to check, a stock, text to fix, or something to explain…',
-    example: 'Is it true that the Great Wall of China is visible from space?',
-    options: [],
-    done: 'Mission complete. My teammate’s answer is below.',
+    example: 'Should I buy PEPE right now?',
+    options: [['default', 'Best agent'], ['team', '✦ Team mode']],
+    done: 'Mission complete. The answer is below.',
   },
   sage: {
     name: 'Sage', role: 'Researcher', label: 'Report',
@@ -104,7 +104,7 @@ const store = {
 const chosen = store.get('rotan.agentOptions', {});
 let current = 'ronan';
 // Old links (#riko, #nami …) still open the right agent
-const ALIAS = { riko: 'sage', nami: 'vera', kai: 'sterling', sora: 'lyra', mei: 'clara', rotan: 'ronan' };
+const ALIAS = { riko: 'sage', nami: 'vera', kai: 'sterling', sora: 'lyra', mei: 'clara', rotan: 'ronan', team: 'ronan' };
 const hashId = () => { const h = location.hash.slice(1); return ALIAS[h] || h; };
 let controller = null;
 let resultText = '';
@@ -230,6 +230,7 @@ async function run(followUp = '') {
   el.map.hidden = true;
   const ag = document.getElementById('animeGrid'); if (ag) { ag.innerHTML = ''; ag.hidden = true; }
   const sb = document.getElementById('scoutBox'); if (sb) { sb.innerHTML = ''; sb.hidden = true; }
+  const tb = document.getElementById('teamBox'); if (tb) { tb.innerHTML = ''; tb.hidden = true; }
   if (!followUp) saveHistory(id, text);
   el.asked.textContent = previous ? `Follow-up: ${text}` : '';
   el.asked.hidden = !previous;
@@ -278,6 +279,8 @@ async function run(followUp = '') {
         let d = {};
         try { d = JSON.parse(data || '{}'); } catch { continue; }
         if (event === 'step') { addStep(d.text); say(d.text, true); }
+        else if (event === 'team') { drawTeam(d.members || []); el.resultLabel.textContent = 'Team report · by Rotan'; }
+        else if (event === 'member') { updateMember(d); }
         else if (event === 'assigned' && AGENTS[d.id]) { who = d.id; el.resultLabel.textContent = `${AGENTS[d.id].label} · by ${AGENTS[d.id].name}`; }
         else if (event === 'sources') { lastSources = d.sources || []; sources = d.sources || []; offset = d.citeOffset || 0; renderSources(sources); }
         else if (event === 'charts') { drawCharts(d.symbols || []); }
@@ -478,6 +481,7 @@ const GUIDE = {
   ronan: {
     hi: 'Yo! I’m <b>Rotan</b>, the captain. Quick tour of how this works — skip anytime.',
     input: '<b>Type any task here</b> — research, a rumor to check, a stock, text to fix. I’ll pick the right teammate for you.',
+    opts: '<b>Best agent</b> sends it to one specialist. <b>✦ Team mode</b> puts 2–4 of us on it at once — then I merge it into one report.',
     roster: 'Or <b>click one of us</b> here to pick a specialist yourself. Everyone has their own guide.',
   },
   sage: {
@@ -788,3 +792,25 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('.sc-addr [data-copy]'); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy'; }, 1300); } catch {}
 });
+
+/* ---------------- Team mode (Rotan) — teammates working in parallel ---------------- */
+const briefHtml = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[(\d{1,3})\]/g, '<sup>[$1]</sup>')
+  .split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<li>${l.replace(/^[-•*]\s*/, '')}</li>`).join('');
+function drawTeam(members) {
+  const box = document.getElementById('teamBox'); if (!box) return;
+  box.innerHTML = `<div class="tm-head"><span>✦ Team mode</span><b>${members.length} agents on this task</b></div><div class="tm-grid">${members.map((m) => `
+    <article class="tm-card" data-member="${esc(m.id)}" data-agent="${esc(m.id)}" data-status="working">
+      <header><img src="/agents/${esc(m.id)}.jpg" alt=""><div><b>${esc(m.name)}</b><small>${esc(m.role)}</small></div><span class="tm-st"><i></i><em>Working…</em></span></header>
+      <p class="tm-task">${esc(m.task)}</p><ul class="tm-brief"></ul></article>`).join('')}</div>`;
+  box.hidden = false;
+}
+function updateMember(d) {
+  const card = document.querySelector(`#teamBox [data-member="${CSS.escape(d.id)}"]`); if (!card) return;
+  card.dataset.status = d.status;
+  card.querySelector('.tm-st em').textContent = d.status === 'done' ? 'Done' : d.status === 'failed' ? 'Couldn’t finish' : 'Working…';
+  if (d.brief) card.querySelector('.tm-brief').innerHTML = d.status === 'failed' ? `<li>${esc(d.brief)}</li>` : briefHtml(d.brief);
+}
+// /agents.html#team opens Rotan with Team mode already on
+function teamFromHash() { if (location.hash === '#team') { selectOpt('team'); chosen.ronan = 'team'; } }
+document.addEventListener('DOMContentLoaded', () => setTimeout(teamFromHash, 0));
+window.addEventListener('hashchange', () => setTimeout(teamFromHash, 0));

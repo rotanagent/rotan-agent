@@ -50,7 +50,8 @@ const ALIASES = {
   EMAS: 'GC=F', GOLD: 'GC=F', XAUUSD: 'GC=F', XAU: 'GC=F', PERAK: 'SI=F', SILVER: 'SI=F', MINYAK: 'CL=F', OIL: 'CL=F', WTI: 'CL=F', BRENT: 'BZ=F',
   USDIDR: 'IDR=X', DOLAR: 'IDR=X', DXY: 'DX-Y.NYB',
 };
-const CRYPTO = new Set(['BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'ADA', 'DOGE', 'TRX', 'TON', 'AVAX', 'DOT', 'LINK', 'MATIC', 'POL', 'SHIB', 'LTC', 'BCH', 'UNI', 'NEAR', 'APT', 'SUI', 'PEPE', 'ARB', 'OP', 'ATOM']);
+const CRYPTO = new Set(['BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'ADA', 'DOGE', 'TRX', 'TON', 'AVAX', 'DOT', 'LINK', 'MATIC', 'POL', 'SHIB', 'LTC', 'BCH', 'UNI', 'NEAR', 'APT', 'SUI', 'PEPE', 'ARB', 'OP', 'ATOM',
+  'WIF', 'BONK', 'FLOKI', 'TRUMP', 'HYPE', 'PENGU', 'FET', 'RENDER', 'TAO', 'INJ', 'SEI', 'TIA', 'JUP', 'PYTH', 'ONDO', 'ENA', 'WLD', 'FLOW']);
 const FX = /^(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF|SGD|IDR|CNY|HKD|MYR)(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF|SGD|IDR|CNY|HKD|MYR)$/;
 
 export function normalizeSymbol(input) {
@@ -80,15 +81,39 @@ const IDX_COMMON = new Set(['BBCA', 'BBRI', 'BMRI', 'BBNI', 'BRIS', 'BBTN', 'BJB
 export function resolveSymbol(input) {
   const raw = String(input || '').trim().toUpperCase();
   const norm = normalizeSymbol(raw);
-  if (!/^[A-Z]{4}\.JK$/.test(norm)) return Promise.resolve(norm);
+  const notFound = () => Object.assign(new Error(`Symbol "${raw}" not found`), { status: 404 });
+  // Yahoo's own search as a last resort (catches coins and tickers our rules miss)
+  const viaSearch = async (q) => {
+    const hits = await search(q).catch(() => []);
+    const exact = hits.find((h) => h.symbol.toUpperCase().replace(/-USD$/, '') === q) || hits[0];
+    if (exact) return exact.symbol;
+    throw notFound();
+  };
+  // Crypto: Yahoo lists many meme coins under a numbered ticker (PEPE → PEPE24478-USD) — verify, then search
+  if (/-USD$/.test(norm)) {
+    return cached(`resolve:${norm}`, 24 * 3600_000, async () => {
+      try { await getChart(norm, { range: '5d', interval: '1d' }); return norm; } catch { /* try the search */ }
+      const coin = norm.slice(0, -4);
+      const same = new RegExp('^' + coin + '\\d*-USD$'); // PEPE → PEPE24478-USD, but never PENGU → PENGUIN-USD
+      const hit = (await search(coin).catch(() => [])).find((h) => same.test(h.symbol.toUpperCase()));
+      if (hit) return hit.symbol;
+      throw notFound();
+    });
+  }
+  if (!/^[A-Z]{4}\.JK$/.test(norm)) {
+    if (/[.=^]/.test(norm)) return Promise.resolve(norm); // exchange-suffixed, futures, forex, indices: trust as given
+    return cached(`resolve:${norm}`, 24 * 3600_000, async () => {
+      try { await getChart(norm, { range: '5d', interval: '1d' }); return norm; } catch { return viaSearch(raw.replace(/^\$/, '')); }
+    });
+  }
   const base = norm.slice(0, 4);
   if (US_COMMON.has(base)) return Promise.resolve(base);
   if (IDX_COMMON.has(base)) return Promise.resolve(norm);
   return cached(`resolve:${base}`, 24 * 3600_000, async () => {
-    // Global audience: try the US ticker first, then the Indonesia (IDX) one
+    // Global audience: try the US ticker first, then the Indonesia (IDX) one, then a search
     try { await getChart(base, { range: '5d', interval: '1d' }); return base; } catch { /* not a US ticker */ }
-    try { await getChart(norm, { range: '5d', interval: '1d' }); return norm; } catch { /* not found */ }
-    throw Object.assign(new Error(`Symbol "${raw}" not found`), { status: 404 });
+    try { await getChart(norm, { range: '5d', interval: '1d' }); return norm; } catch { /* not on IDX either */ }
+    return viaSearch(base);
   });
 }
 
