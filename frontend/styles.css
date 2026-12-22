@@ -1352,6 +1352,17 @@ input::placeholder, textarea::placeholder { word-spacing: .05em; }
 .doc p a, .doc li a, .doc td a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.45); }
 .doc p a:hover, .doc li a:hover, .doc td a:hover { text-decoration-color: #fff; }
 
+/* ===== Official token ($ROTAN) contract box ===== */
+.ca-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,121,249,.4); background: rgba(232,121,249,.06); margin: 10px 0 12px; }
+.ca-lab { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #f0abfc; }
+.ca-box code { flex: 1 1 320px; font-family: var(--mono); font-size: .84rem; padding: 8px 10px; border-radius: 10px; background: #000; border: 1px solid rgba(255,255,255,.12); overflow-wrap: anywhere; }
+.ca-copy { font: inherit; font-size: .8rem; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid #fff; background: #fff; color: #000; cursor: pointer; }
+.ca-box a { font-size: .8rem; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); color: #fff; text-decoration: none; }
+.ca-box a:hover { background: #fff; color: #000; }
+.footer-ca { grid-column: 1 / -1; width: 100%; margin: 6px 0 18px; }
+.footer-ca .ca-box { flex-wrap: nowrap; }
+.footer-ca .ca-box code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .footer-ca .ca-box { flex-wrap: wrap; } .footer-ca .ca-box code { white-space: normal; } }
 .ca-inline { font-family: var(--mono); font-size: .82em; overflow-wrap: anywhere; }
 .sc-chips i.off { border-color: #34d399; color: #6ee7b7; }
 

@@ -488,6 +488,12 @@ Yes. Every agent and the markets dashboard work with no sign-up and no payment. 
 </details>
 
 <details>
+<summary><b>Is there an official token?</b></summary>
+
+Yes — **$ROTAN** on **Base**. The only official contract is <code>0xD6796E183D5F69652E0f76791E2D8693d62BcCCC</code> (also on <a href="https://rotanagent.xyz/about.html#token">rotanagent.xyz/about.html</a>). Any other token using the ROTAN name is not ours. You never need the token to use the agents. Not financial advice.
+</details>
+
+<details>
 <summary><b>Where do the answers come from?</b></summary>
 
 Each agent gathers real data first (web pages, news, prices, places, weather) and an AI model writes the answer from it, citing the sources. Click any <code>[1]</code> to open the original.
@@ -527,7 +533,18 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 | **Dec 9, 2026** | Custom result views — Vera’s verdict card, Clara’s quiz & flashcards, Lyra’s before/after · new logo · social links |
 | **Dec 12, 2026** | Live at **rotanagent.xyz** · intro video · real AI health check · Atlas weather & language fixes · new typography · About page |
 | **Dec 13, 2026** | New agents: **Nova, the anime guide** (real AniList titles, trailers, legal streaming links) and **Scout, the token scout** (real token, safety scan, copycat warning, rule-based risk) · full README guide |
-| **Dec 22, 2026** | **Team Mode** — one question, 2–4 agents in parallel, one merged team report · Sterling finds meme coins correctly (PEPE, WIF, BONK…) |
+| **Dec 22, 2026** | **Team Mode** — one question, 2–4 agents in parallel, one merged team report · Sterling finds meme coins correctly (PEPE, WIF, BONK…) · official token **$ROTAN** on Base — CA on the site and in this README |
+
+## Official token
+
+| | |
+|---|---|
+| Token | **$ROTAN** — Rotan Agent |
+| Chain | Base (launched via Clanker) |
+| Contract (CA) | `0xD6796E183D5F69652E0f76791E2D8693d62BcCCC` |
+| Chart | [DexScreener](https://dexscreener.com/base/0xD6796E183D5F69652E0f76791E2D8693d62BcCCC) |
+
+This is the **only** official contract. Always verify it on [rotanagent.xyz/about.html](https://rotanagent.xyz/about.html#token) — or ask Scout: “check ROTAN”.
 
 ## Links
 

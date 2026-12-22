@@ -773,7 +773,7 @@ function drawScout(d) {
       ['Trading for', m.pairAgeDays === null ? '—' : m.pairAgeDays >= 365 ? `${(m.pairAgeDays / 365).toFixed(1)} yrs` : `${m.pairAgeDays} days`], ['Holders', sec?.holders ? sec.holders.toLocaleString('en-US') : '—'], ['Top 10 wallets', sec?.top10Pct ? `${Math.round(sec.top10Pct)}%` : '—']];
     return `<article class="sc-card sc-${RISK[r.level] || 'med'}">
       <header class="sc-head">${t.image ? `<img src="${esc(t.image)}" alt="" referrerpolicy="no-referrer">` : ''}
-        <div><b>${esc(t.name)}</b> <span class="mut">${esc(t.symbol)}</span><div class="sc-chips">${t.chain ? `<i>${esc(t.chain)}</i>` : ''}${t.listed ? `<i>CoinGecko${m.rank ? ` #${m.rank}` : ''}</i>` : t.listed === false ? '<i class="warn">Not on CoinGecko</i>' : ''}</div></div>
+        <div><b>${esc(t.name)}</b> <span class="mut">${esc(t.symbol)}</span><div class="sc-chips">${t.official ? '<i class="off">✓ Official $ROTAN</i>' : ''}${t.chain ? `<i>${esc(t.chain)}</i>` : ''}${t.listed ? `<i>CoinGecko${m.rank ? ` #${m.rank}` : ''}</i>` : t.listed === false ? '<i class="warn">Not on CoinGecko</i>' : ''}</div></div>
         <div class="sc-risk"><small>Risk</small><b>${esc(r.level)}</b></div></header>
       <div class="sc-stats">${stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
       ${buyPct !== null ? `<div class="sc-flow"><div class="sc-fl"><span>Buys ${m.buys24h}</span><span>Sells ${m.sells24h}</span></div><div class="sc-bar"><i style="width:${buyPct}%"></i></div><small class="mut">Last 24h on the main pool</small></div>` : ''}
