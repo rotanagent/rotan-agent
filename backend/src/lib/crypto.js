@@ -65,13 +65,8 @@ function pickCoin(coins, q) {
 }
 
 /** Main entry: find the real token for a name/ticker and gather market + security data. */
-// Our own token. Other tokens using the same name/ticker are not ours, so "ROTAN" always resolves here.
-export const OFFICIAL = { symbol: 'ROTAN', name: 'Rotan Agent', chain: '[removed]', address: '[removed]' };
-const isOfficialQuery = (q) => /^(\$?rotan|rotan agent|rotanagent)$/i.test(q.trim());
-
 export async function scout(query) {
   const q = String(query).replace(/^\$/, '').trim();
-  if (isOfficialQuery(q)) return scoutOfficial();
   let cgBusy = false;
   const coins = await cgSearch(q).catch(() => { cgBusy = true; return []; });
   let coin = pickCoin(coins, q);
@@ -176,32 +171,6 @@ export async function scout(query) {
       website: cg?.links?.homepage?.find(Boolean) || main?.info?.websites?.[0]?.url || null,
       security: address && gp ? (gp === 'solana' ? `https://rugcheck.xyz/tokens/${address}` : `https://gopluslabs.io/token-security/${gp}/${address}`) : null,
     },
-  };
-}
-
-/** The official $ROTAN token: always the address published on rotanagent.xyz. */
-async function scoutOfficial() {
-  const pairs = (await dexToken(OFFICIAL.address).catch(() => [])).filter((p) => p.chainId === OFFICIAL.chain).sort((a, b) => liq(b) - liq(a));
-  const main = pairs[0] || null;
-  const lookalikes = (await dexSearch(OFFICIAL.symbol).catch(() => []))
-    .filter((p) => sameSymbol(p.baseToken?.symbol, OFFICIAL.symbol) && p.baseToken.address.toLowerCase() !== OFFICIAL.address);
-  const set = new Map(); for (const p of lookalikes) set.set(`${p.chainId}:${p.baseToken.address}`, p.chainId);
-  const copycats = { count: set.size, chains: [...new Set(set.values())].slice(0, 5).map(chainName) };
-  const created = pairs.map((p) => p.pairCreatedAt).filter(Boolean).sort((a, b) => a - b)[0] || null;
-  const tx = main?.txns?.h24 || null;
-  const market = {
-    price: num(main?.priceUsd), change1h: num(main?.priceChange?.h1), change24h: num(main?.priceChange?.h24), change7d: null,
-    marketCap: num(main?.marketCap), fdv: num(main?.fdv), volume24h: num(main?.volume?.h24), dexVolume24h: pairs.reduce((s, p) => s + (p.volume?.h24 || 0), 0),
-    liquidity: pairs.reduce((s, p) => s + liq(p), 0) || null, athDrawdown: null, rank: null,
-    buys24h: tx?.buys ?? null, sells24h: tx?.sells ?? null,
-    pairAgeDays: created ? Math.max(0, Math.floor((Date.now() - created) / 86400000)) : null, pools: pairs.length,
-  };
-  const risk = rateRisk({ market, security: null, listed: false, native: false, copycats });
-  risk.reasons.unshift({ level: 'info', why: 'This is the official $ROTAN contract published on rotanagent.xyz — any other ROTAN is not ours' });
-  return {
-    name: OFFICIAL.name, symbol: OFFICIAL.symbol, image: main?.info?.imageUrl || null, chain: chainName(OFFICIAL.chain),
-    address: OFFICIAL.address, native: false, listed: false, official: true, categories: [], market, security: null, copycats, risk,
-    links: { chart: main?.url || `https://dexscreener.com/${OFFICIAL.chain}/${OFFICIAL.address}`, coingecko: null, website: 'https://rotanagent.xyz/about.html#token', security: null },
   };
 }
 

@@ -479,12 +479,6 @@ Yes. Every agent and the markets dashboard work with no sign-up and no payment. 
 </details>
 
 <details>
-<summary><b>Is there an official token?</b></summary>
-
-Yes — **$ROTAN** on **[removed]**. The only official contract is <code>[removed]</code> (also on <a href="https://rotanagent.xyz/about.html#token">rotanagent.xyz/about.html</a>). Any other token using the ROTAN name is not ours. You never need the token to use the agents. Not financial advice.
-</details>
-
-<details>
 <summary><b>Where do the answers come from?</b></summary>
 
 Each agent gathers real data first (web pages, news, prices, places, weather) and an AI model writes the answer from it, citing the sources. Click any <code>[1]</code> to open the original.
@@ -524,18 +518,6 @@ Yes — see <a href="#run-it-on-your-computer">Run it on your computer</a>. One 
 | **Dec 9, 2026** | Custom result views — Vera’s verdict card, Clara’s quiz & flashcards, Lyra’s before/after · new logo · social links |
 | **Dec 12, 2026** | Live at **rotanagent.xyz** · intro video · real AI health check · Atlas weather & language fixes · new typography · About page |
 | **Dec 13, 2026** | New agents: **Nova, the anime guide** (real AniList titles, trailers, legal streaming links) and **Scout, the token scout** (real token, safety scan, copycat warning, rule-based risk) · full README guide |
-| **Dec 16, 2026** | Official token **$ROTAN** launched on [removed] · CA published on the site and in this README · Scout always resolves ROTAN to the official contract |
-
-## Official token
-
-| | |
-|---|---|
-| Token | **$ROTAN** — Rotan Agent |
-| Chain | [removed] |
-| Contract (CA) | `[removed]` |
-| Chart | [DexScreener](https://dexscreener.com/[removed]/[removed]) |
-
-This is the **only** official contract. Always verify it on [rotanagent.xyz/about.html](https://rotanagent.xyz/about.html#token) — or ask Scout: “check ROTAN”.
 
 ## Links
 
